@@ -130,6 +130,8 @@ class _EventCalendarScreenState extends State<EventCalendarScreen> {
               : events.isEmpty
               ? _EmptyState(period: period)
               : ResponsiveGrid(
+                  // Ganti kategori / bulan / rentang → daftar berganti halus.
+                  switchKey: '$_category|$month|${_range.name}',
                   children: [
                     for (final event in events)
                       EventCard(

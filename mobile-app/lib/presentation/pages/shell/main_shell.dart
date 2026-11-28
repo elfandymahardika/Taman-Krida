@@ -92,14 +92,22 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) controller.value = ShellTab.home;
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: current.index,
-          children: [
-            for (final tab in ShellTab.values)
-              _visited.contains(tab)
-                  ? _screenFor(tab, authController.isLoggedIn)
-                  : const SizedBox.shrink(),
-          ],
+        body: _TabFade(
+          tab: current,
+          child: IndexedStack(
+            index: current.index,
+            children: [
+              for (final tab in ShellTab.values)
+                // Tab lain tetap hidup di IndexedStack; Hero-nya dimatikan
+                // agar foto yang sama di dua tab tidak bentrok saat transisi.
+                HeroMode(
+                  enabled: tab == current,
+                  child: _visited.contains(tab)
+                      ? _screenFor(tab, authController.isLoggedIn)
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
         ),
         bottomNavigationBar: DecoratedBox(
           decoration: const BoxDecoration(
@@ -131,6 +139,57 @@ class _MainShellState extends State<MainShell> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Pindah tab bawah: layar tab baru memudar masuk sambil sedikit membesar.
+/// Isi IndexedStack tidak dibangun ulang, jadi posisi gulir tiap tab tetap.
+class _TabFade extends StatefulWidget {
+  const _TabFade({required this.tab, required this.child});
+
+  final ShellTab tab;
+  final Widget child;
+
+  @override
+  State<_TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<_TabFade>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+    value: 1,
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void didUpdateWidget(_TabFade old) {
+    super.didUpdateWidget(old);
+    if (old.tab != widget.tab &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween(begin: 0.4, end: 1.0).animate(_curve),
+      child: ScaleTransition(
+        scale: Tween(begin: 0.985, end: 1.0).animate(_curve),
+        child: widget.child,
       ),
     );
   }

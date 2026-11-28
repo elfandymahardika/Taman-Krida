@@ -30,6 +30,7 @@ class CommunityCard extends StatelessWidget {
         children: [
           ArtworkImage(
             community.imageAsset,
+            heroTag: HeroTags.community(community.id),
             height: 190,
             radius: 8,
             cacheWidth: 900,

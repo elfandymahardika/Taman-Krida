@@ -68,6 +68,7 @@ class _CommunityDirectoryScreenState extends State<CommunityDirectoryScreen> {
                   style: AppText.poppins(12, color: AppColors.muted),
                 )
               : ResponsiveGrid(
+                  switchKey: _filter,
                   spacing: 16,
                   children: [
                     for (final community in communities)

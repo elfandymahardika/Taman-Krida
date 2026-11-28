@@ -18,7 +18,7 @@ enum AppButtonVariant {
 }
 
 /// Tombol lebar penuh yang dipakai di seluruh layar.
-class AppButton extends StatelessWidget {
+class AppButton extends StatefulWidget {
   const AppButton({
     super.key,
     required this.label,
@@ -49,7 +49,30 @@ class AppButton extends StatelessWidget {
   final double radius;
 
   @override
+  State<AppButton> createState() => _AppButtonState();
+}
+
+/// Tombol sedikit mengecil saat ditekan (umpan balik sentuhan).
+class _AppButtonState extends State<AppButton> {
+  bool _pressed = false;
+
+  void _press(bool value) {
+    if (widget.onPressed != null && _pressed != value) {
+      setState(() => _pressed = value);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AppButton(
+      :variant,
+      :radius,
+      :borderWidth,
+      :onPressed,
+      :verticalPadding,
+      :label,
+      :fontSize,
+    ) = widget;
     final (background, foreground, borderColor) = switch (variant) {
       AppButtonVariant.primary => (AppColors.maroon, AppColors.white, null),
       AppButtonVariant.outline => (
@@ -71,27 +94,35 @@ class AppButton extends StatelessWidget {
           : BorderSide(color: borderColor, width: borderWidth),
     );
 
-    return Opacity(
-      opacity: onPressed == null ? 0.5 : 1,
-      child: Material(
-        color: background,
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: verticalPadding,
-            ),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppText.poppins(
-                  fontSize,
-                  weight: FontWeight.w600,
-                  color: foreground,
+    return AnimatedScale(
+      scale: _pressed ? 0.97 : 1,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: Opacity(
+        opacity: onPressed == null ? 0.5 : 1,
+        child: Material(
+          color: background,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            onTapDown: (_) => _press(true),
+            onTapUp: (_) => _press(false),
+            onTapCancel: () => _press(false),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: verticalPadding,
+              ),
+              child: Center(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppText.poppins(
+                    fontSize,
+                    weight: FontWeight.w600,
+                    color: foreground,
+                  ),
                 ),
               ),
             ),

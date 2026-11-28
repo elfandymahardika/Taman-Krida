@@ -60,6 +60,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   style: AppText.poppins(12, color: AppColors.muted),
                 )
               : ResponsiveGrid(
+                  switchKey: _category,
                   minItemWidth: 150,
                   maxColumns: 4,
                   children: [

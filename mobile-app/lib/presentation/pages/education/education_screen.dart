@@ -93,6 +93,7 @@ class _EducationScreenState extends State<EducationScreen> {
                   style: AppText.poppins(12, color: AppColors.muted),
                 )
               : ResponsiveGrid(
+                  switchKey: category,
                   spacing: 16,
                   children: [
                     for (final topic in topics)

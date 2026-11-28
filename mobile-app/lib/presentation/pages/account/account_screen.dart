@@ -13,6 +13,7 @@ import '../../widgets/common/refresh_on_open.dart';
 import '../../widgets/layout/content_section.dart';
 import '../../widgets/layout/tkbj_scaffold.dart';
 import 'widgets/account_menu_tile.dart';
+import '../../widgets/animation/motion.dart';
 
 /// Akun saya (node 1:2836 "mobile-akun-saya").
 class AccountScreen extends StatelessWidget {
@@ -205,8 +206,8 @@ class _Stat extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(
-            '$value',
+          CountUp(
+            value,
             style: AppText.poppins(
               18,
               weight: FontWeight.w700,

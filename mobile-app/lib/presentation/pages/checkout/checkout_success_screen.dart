@@ -16,6 +16,8 @@ import '../../widgets/layout/tkbj_scaffold.dart';
 import 'widgets/e_ticket_card.dart';
 import 'widgets/order_summary_card.dart';
 import 'widgets/payment_proof_form.dart';
+import '../../widgets/animation/entrance.dart';
+import '../../widgets/animation/motion.dart';
 
 /// Checkout langkah 4 (node 1:928): status pesanan sesuai data server.
 /// Menunggu pembayaran → form unggah bukti; sedang diverifikasi → info;
@@ -174,10 +176,18 @@ class _StatusHeader extends StatelessWidget {
       ),
     };
 
+    // Tiket lunas/gratis aktif → hujan konfeti sekali sebagai perayaan.
+    return ConfettiBurst(
+      active: order.status == PaymentStatus.paid,
+      child: _content(symbol, color, title, message),
+    );
+  }
+
+  Widget _content(String symbol, Color color, String title, String message) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
+        PopInCenter(
           child: Container(
             width: 64,
             height: 64,

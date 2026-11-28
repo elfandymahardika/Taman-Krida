@@ -6,6 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../controllers/controllers.dart';
 import '../common/app_feedback.dart';
+import '../animation/entrance.dart';
 
 /// Kerangka layar ala aplikasi mobile: app bar maroon yang menempel di atas
 /// (tombol kembali bila bisa kembali), header berjudul besar yang ikut
@@ -152,7 +153,11 @@ class _TkbjScaffoldState extends State<TkbjScaffold> {
               SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: widget.children,
+                  // Tiap bagian layar muncul bertahap (pudar + naik).
+                  children: [
+                    for (final (i, child) in widget.children.indexed)
+                      Entrance(index: i, child: child),
+                  ],
                 ),
               ),
               SliverToBoxAdapter(
@@ -166,7 +171,11 @@ class _TkbjScaffoldState extends State<TkbjScaffold> {
       ),
       bottomNavigationBar: widget.bottomBar == null
           ? null
-          : _StickyBottomBar(child: widget.bottomBar!),
+          : Entrance(
+              index: 3,
+              offset: 48,
+              child: _StickyBottomBar(child: widget.bottomBar!),
+            ),
     );
   }
 }

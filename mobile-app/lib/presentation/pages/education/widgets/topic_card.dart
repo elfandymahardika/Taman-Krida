@@ -23,6 +23,7 @@ class TopicCard extends StatelessWidget {
         children: [
           ArtworkImage(
             topic.imageAsset,
+            heroTag: HeroTags.topic(topic.id),
             width: 84,
             height: 84,
             radius: 8,

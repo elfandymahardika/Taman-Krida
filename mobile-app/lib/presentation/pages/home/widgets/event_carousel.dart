@@ -89,7 +89,11 @@ class _EventSlide extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ArtworkImage(event.imageAsset, cacheWidth: 900),
+            ArtworkImage(
+              event.imageAsset,
+              cacheWidth: 900,
+              heroTag: HeroTags.event(event.id),
+            ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

@@ -3811,3 +3811,236 @@ select.field__control {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   Animasi antarmuka
+   Semua gerakan singkat (≤ 0,5 dtk) dan memakai `backwards` agar tidak menyisakan
+   `transform` setelah selesai (elemen position: fixed di dalamnya tetap benar).
+   Dimatikan untuk pengguna dengan setelan "kurangi gerakan" (blok paling bawah).
+   ========================================================================== */
+
+:root {
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes indicator-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes float-soft {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Isi halaman masuk bertahap tiap pindah menu (blok halaman di-mount ulang). */
+.page > * {
+  animation: rise-in 0.45s var(--ease-out-soft) backwards;
+}
+
+.page > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.page > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.page > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.page > :nth-child(5) {
+  animation-delay: 200ms;
+}
+.page > :nth-child(n + 6) {
+  animation-delay: 250ms;
+}
+
+/* Kartu metrik bermunculan satu per satu, lalu sedikit terangkat saat disorot. */
+.metrics > .metric {
+  animation: rise-in 0.45s var(--ease-out-soft) backwards;
+  transition:
+    transform 0.2s var(--ease-out-soft),
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.metrics > .metric:nth-child(2) {
+  animation-delay: 70ms;
+}
+.metrics > .metric:nth-child(3) {
+  animation-delay: 140ms;
+}
+.metrics > .metric:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+.metrics > .metric:hover,
+.media-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(26, 13, 8, 0.08);
+}
+
+.media-card {
+  transition:
+    transform 0.2s var(--ease-out-soft),
+    box-shadow 0.2s,
+    border-color 0.15s;
+}
+
+/* Baris tabel muncul berurutan setelah data dimuat (10 baris pertama). */
+.table__row {
+  animation: row-in 0.35s var(--ease-out-soft) backwards;
+}
+
+.table__row:nth-child(2) {
+  animation-delay: 30ms;
+}
+.table__row:nth-child(3) {
+  animation-delay: 60ms;
+}
+.table__row:nth-child(4) {
+  animation-delay: 90ms;
+}
+.table__row:nth-child(5) {
+  animation-delay: 120ms;
+}
+.table__row:nth-child(6) {
+  animation-delay: 150ms;
+}
+.table__row:nth-child(7) {
+  animation-delay: 180ms;
+}
+.table__row:nth-child(8) {
+  animation-delay: 210ms;
+}
+.table__row:nth-child(n + 9) {
+  animation-delay: 240ms;
+}
+
+/* Bilah kemajuan mengisi dari kiri. */
+.progress__bar {
+  transform-origin: left;
+  animation: bar-grow 0.8s var(--ease-out-soft) backwards;
+  transition: width 0.5s var(--ease-out-soft);
+}
+
+/* Menu samping: ikon bergeser saat disorot, garis penanda menu aktif tumbuh. */
+.nav-link {
+  position: relative;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.nav-link svg {
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.nav-link:hover svg {
+  transform: translateX(2px) scale(1.08);
+}
+
+.nav-link.is-active::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--c-primary);
+  animation: indicator-in 0.3s var(--ease-spring) backwards;
+}
+
+/* Tombol terasa "ditekan". */
+.btn,
+.pill,
+.chip,
+.modal__btn {
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.12s ease-out;
+}
+
+.btn:active:not(:disabled),
+.pill:active:not(:disabled),
+.chip:active,
+.modal__btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn--primary:hover:not(:disabled) {
+  box-shadow: 0 6px 14px rgba(122, 46, 46, 0.22);
+}
+
+/* Halaman login: kartu & teks sambutan masuk, logo melayang pelan. */
+.login__card {
+  animation: rise-in 0.55s var(--ease-out-soft) backwards;
+}
+
+.login__tagline,
+.login__caption {
+  animation: rise-in 0.6s var(--ease-out-soft) 0.15s backwards;
+}
+
+.login__brand img {
+  animation: float-soft 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page > *,
+  .metrics > .metric,
+  .table__row,
+  .progress__bar,
+  .nav-link.is-active::before,
+  .login__card,
+  .login__tagline,
+  .login__caption,
+  .login__brand img {
+    animation: none;
+  }
+
+  .metrics > .metric,
+  .media-card,
+  .nav-link svg,
+  .btn,
+  .pill,
+  .chip,
+  .modal__btn {
+    transition: none;
+  }
+
+  .metrics > .metric:hover,
+  .media-card:hover,
+  .nav-link:hover svg,
+  .btn:active:not(:disabled),
+  .pill:active:not(:disabled),
+  .chip:active,
+  .modal__btn:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -165,6 +165,7 @@ class _EventHeader extends StatelessWidget {
       children: [
         ArtworkImage(
           event.imageAsset,
+          heroTag: HeroTags.event(event.id),
           height: 200,
           width: double.infinity,
           radius: 16,

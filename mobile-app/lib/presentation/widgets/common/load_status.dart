@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../controllers/catalog_controller.dart';
 import 'app_button.dart';
+import '../animation/motion.dart';
 
 /// Kotak "memuat" / "gagal memuat" untuk data dari server.
 class LoadStatus extends StatelessWidget {
@@ -32,6 +33,10 @@ class LoadStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Memuat (tanpa galat): kerangka kartu berkilau, bukan spinner.
+    if (error == null && loading) {
+      return SkeletonCards(semanticLabel: loadingText);
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(

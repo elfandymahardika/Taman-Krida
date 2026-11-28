@@ -109,13 +109,16 @@ export function AnimatedNumber({
   value,
   format = (n) => Math.round(n).toLocaleString('id-ID'),
   duration = 650,
+  fromZero = false,
 }: {
   value: number | null | undefined
   format?: (n: number) => ReactNode
   duration?: number
+  /** Selalu menghitung naik dari 0 saat pertama tampil (mis. kartu metrik saat halaman dibuka). */
+  fromZero?: boolean
 }) {
-  const [shown, setShown] = useState(value ?? 0)
-  const from = useRef(value ?? 0)
+  const [shown, setShown] = useState(fromZero ? 0 : (value ?? 0))
+  const from = useRef(fromZero ? 0 : (value ?? 0))
 
   useEffect(() => {
     if (value === null || value === undefined) return
@@ -164,7 +167,8 @@ export function Metric({ label, icon: Icon, value, hint, href, trend, progress }
         {label}
         {Icon && <Icon strokeWidth={1.75} />}
       </div>
-      <p className="metric__value">{value}</p>
+      {/* Angka biasa dihitung naik dari 0; nilai lain (teks, rupiah terformat) tampil apa adanya. */}
+      <p className="metric__value">{typeof value === 'number' ? <AnimatedNumber value={value} fromZero /> : value}</p>
       {progress !== undefined && <Progress value={progress} />}
       <p className="metric__hint">{hint}</p>
       {trend && (

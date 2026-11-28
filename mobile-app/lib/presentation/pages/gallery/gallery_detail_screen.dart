@@ -13,6 +13,7 @@ import '../../widgets/layout/tkbj_scaffold.dart';
 import '../../widgets/common/video_preview.dart';
 import '../../routes/app_routes.dart';
 import '../education/video_player_screen.dart';
+import '../../widgets/animation/motion.dart';
 
 /// Detail koleksi galeri: tab Foto (node 157:1895) dan Video (157:1959).
 class GalleryDetailScreen extends StatefulWidget {
@@ -79,37 +80,45 @@ class _GalleryDetailScreenState extends State<GalleryDetailScreen> {
               const SizedBox(height: 16),
               SizedBox(
                 height: 260,
-                child: _isVideo
-                    ? item.videos.isEmpty
-                          ? Center(
-                              child: Text(
-                                'Koleksi ini belum punya video.',
-                                style: AppText.poppins(
-                                  13,
-                                  color: AppColors.muted,
+                // Ganti tab Foto/Video atau geser foto → berganti dengan pudar.
+                child: FadeSwitcher(
+                  switchKey: '$_isVideo-$_index',
+                  child: _isVideo
+                      ? item.videos.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'Koleksi ini belum punya video.',
+                                  style: AppText.poppins(
+                                    13,
+                                    color: AppColors.muted,
+                                  ),
                                 ),
-                              ),
-                            )
-                          // Video unggahan admin di menu Galeri dashboard.
-                          : VideoPreview(
-                              cover: item.cover,
-                              minutes: item.videoMinutes,
-                              caption: item.videos.length > 1
-                                  ? 'Putar video (1 dari ${item.videos.length})'
-                                  : 'Putar video dokumentasi',
-                              onPlay: () => Navigator.of(context).pushNamed(
-                                AppRoutes.videoPlayer,
-                                arguments: VideoArgs(
-                                  url: item.videos.first,
-                                  title: item.title,
+                              )
+                            // Video unggahan admin di menu Galeri dashboard.
+                            : VideoPreview(
+                                cover: item.cover,
+                                minutes: item.videoMinutes,
+                                caption: item.videos.length > 1
+                                    ? 'Putar video (1 dari ${item.videos.length})'
+                                    : 'Putar video dokumentasi',
+                                onPlay: () => Navigator.of(context).pushNamed(
+                                  AppRoutes.videoPlayer,
+                                  arguments: VideoArgs(
+                                    url: item.videos.first,
+                                    title: item.title,
+                                  ),
                                 ),
-                              ),
-                            )
-                    : ArtworkImage(
-                        item.photos[_index],
-                        radius: 12,
-                        cacheWidth: 1000,
-                      ),
+                              )
+                      : ArtworkImage(
+                          item.photos[_index],
+                          // Hanya foto sampul yang "terbang" dari kartu galeri.
+                          heroTag: _index == 0
+                              ? HeroTags.gallery(item.id)
+                              : null,
+                          radius: 12,
+                          cacheWidth: 1000,
+                        ),
+                ),
               ),
               if (!_isVideo) ...[
                 const SizedBox(height: 16),

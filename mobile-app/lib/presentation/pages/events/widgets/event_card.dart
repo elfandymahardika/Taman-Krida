@@ -28,6 +28,7 @@ class EventCard extends StatelessWidget {
           const SizedBox(width: 12),
           ArtworkImage(
             event.imageAsset,
+            heroTag: HeroTags.event(event.id),
             width: 64,
             height: 64,
             radius: 10,

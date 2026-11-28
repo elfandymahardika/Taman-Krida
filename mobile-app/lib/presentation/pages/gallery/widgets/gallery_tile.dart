@@ -27,7 +27,11 @@ class GalleryTile extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ArtworkImage(item.cover, cacheWidth: 400),
+                ArtworkImage(
+                  item.cover,
+                  cacheWidth: 400,
+                  heroTag: HeroTags.gallery(item.id),
+                ),
                 Positioned(
                   left: 0,
                   right: 0,

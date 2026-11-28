@@ -14,6 +14,7 @@ class ArtworkImage extends StatelessWidget {
     this.radius = 0,
     this.cacheWidth = 600,
     this.alignment = Alignment.center,
+    this.heroTag,
   });
 
   final String asset;
@@ -23,19 +24,46 @@ class ArtworkImage extends StatelessWidget {
   final int cacheWidth;
   final Alignment alignment;
 
+  /// Tag [Hero]: foto yang sama di kartu daftar dan halaman detail "terbang"
+  /// mulus saat pindah layar. Pakai tag yang sama di kedua tempat.
+  final Object? heroTag;
+
   @override
   Widget build(BuildContext context) {
+    final tag = heroTag;
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: _image(),
+    );
+    if (tag == null) return image;
+    return Hero(tag: tag, child: image);
+  }
+
+  Widget _image() {
     Widget fallback(BuildContext context, Object error, StackTrace? trace) =>
         _Placeholder(width: width, height: height);
     // Data tanpa foto (mis. materi edukasi yang belum diberi foto admin).
-    if (asset.isEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: _Placeholder(width: width, height: height),
+    if (asset.isEmpty) return _Placeholder(width: width, height: height);
+
+    // Foto yang belum selesai dimuat (mis. unggahan admin dari server)
+    // memudar masuk, bukan muncul tiba-tiba.
+    Widget fadeIn(
+      BuildContext context,
+      Widget child,
+      int? frame,
+      bool wasSynchronouslyLoaded,
+    ) {
+      if (wasSynchronouslyLoaded) return child;
+      return AnimatedOpacity(
+        opacity: frame == null ? 0 : 1,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        child: child,
       );
     }
+
     // Foto yang diunggah admin di dashboard berupa URL.
-    final image = asset.startsWith('http')
+    return asset.startsWith('http')
         ? Image.network(
             asset,
             width: width,
@@ -44,6 +72,7 @@ class ArtworkImage extends StatelessWidget {
             alignment: alignment,
             cacheWidth: cacheWidth,
             errorBuilder: fallback,
+            frameBuilder: fadeIn,
           )
         : Image.asset(
             asset,
@@ -53,8 +82,8 @@ class ArtworkImage extends StatelessWidget {
             alignment: alignment,
             cacheWidth: cacheWidth,
             errorBuilder: fallback,
+            frameBuilder: fadeIn,
           );
-    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
   }
 }
 
@@ -80,4 +109,12 @@ class _Placeholder extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tag [Hero] foto sampul: sama di kartu daftar dan halaman detail.
+abstract final class HeroTags {
+  static String event(String id) => 'event-image-$id';
+  static String topic(String id) => 'topic-image-$id';
+  static String gallery(String id) => 'gallery-image-$id';
+  static String community(String id) => 'community-image-$id';
 }

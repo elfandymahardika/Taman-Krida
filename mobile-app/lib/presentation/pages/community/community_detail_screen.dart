@@ -49,6 +49,7 @@ class CommunityDetailScreen extends StatelessWidget {
             children: [
               ArtworkImage(
                 community.imageAsset,
+                heroTag: HeroTags.community(community.id),
                 height: 200,
                 radius: 12,
                 cacheWidth: 1000,

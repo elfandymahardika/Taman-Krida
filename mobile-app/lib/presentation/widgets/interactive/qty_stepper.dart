@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../animation/motion.dart';
 
 /// Stepper jumlah tiket (komponen "Qty Stepper", rentang 0–4).
 class QtyStepper extends StatelessWidget {
@@ -38,8 +39,8 @@ class QtyStepper extends StatelessWidget {
           const SizedBox(width: 2),
           SizedBox(
             width: 14,
-            child: Text(
-              '$value',
+            child: RollingNumber(
+              value,
               textAlign: TextAlign.center,
               style: AppText.poppins(12, weight: FontWeight.w700),
             ),

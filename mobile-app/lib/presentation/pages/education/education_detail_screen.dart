@@ -15,6 +15,7 @@ import '../../widgets/layout/content_section.dart';
 import '../../widgets/layout/responsive_grid.dart';
 import '../../widgets/layout/tkbj_scaffold.dart';
 import 'video_player_screen.dart';
+import '../../widgets/animation/motion.dart';
 
 /// Detail materi edukasi dengan tab Sejarah (node 157:2386), Filosofi
 /// (157:2453), dan Foto/Video (157:2534).
@@ -68,16 +69,24 @@ class _EducationDetailScreenState extends State<EducationDetailScreen> {
             children: [
               ArtworkImage(
                 topic.imageAsset,
+                heroTag: HeroTags.topic(topic.id),
                 height: 180,
                 radius: 12,
                 cacheWidth: 1000,
               ),
               const SizedBox(height: 16),
-              ...switch (_tab) {
-                0 => _historyTab(topic),
-                1 => _philosophyTab(topic),
-                _ => _mediaTab(topic),
-              },
+              // Ganti tab → isi lama memudar, isi baru masuk.
+              FadeSwitcher(
+                switchKey: _tab,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: switch (_tab) {
+                    0 => _historyTab(topic),
+                    1 => _philosophyTab(topic),
+                    _ => _mediaTab(topic),
+                  },
+                ),
+              ),
               const SizedBox(height: 16),
               AppButton(
                 label: 'Selesai, Kembali ke Beranda',
