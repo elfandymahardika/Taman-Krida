@@ -585,3 +585,81 @@ enum VisitorNotificationTarget {
 
   @@map("visitor_notifications_target")
 }
+
+// ============================================================
+// Hasil analisis AI & log audit (UAS: kategori data 4 dan 5)
+// ============================================================
+
+/// Riwayat pertanyaan Tanya Krida (asisten AI aplikasi mobile) beserta hasil pemrosesan AI-nya.
+/// Sengaja TANPA visitor_id: pertanyaan disimpan setelah data pribadi disamarkan (lib/aiSafety.ts di API mobile).
+/// `topic` = klasifikasi pertanyaan dari alat yang dipakai AI; ditampilkan di dashboard → Analitik Tanya Krida.
+model AiChatLog {
+  id             BigInt          @id @default(autoincrement())
+  question       String          @db.VarChar(500)
+  answer         String?         @db.Text
+  status         AiChatLogStatus
+  topic          String          @db.VarChar(20)
+  tools          String?         @db.VarChar(255)
+  pii_masked     Int             @default(0) @db.SmallInt
+  injection_flag Boolean         @default(false)
+  link_count     Int             @default(0) @db.TinyInt
+  model          String?         @db.VarChar(60)
+  rounds         Int?            @db.TinyInt
+  input_tokens   Int?
+  output_tokens  Int?
+  latency_ms     Int
+  error          String?         @db.VarChar(255)
+  request_id     String?         @db.VarChar(64)
+  created_at     DateTime        @db.DateTime(3)
+
+  @@index([created_at], map: "ai_chat_logs_created_at")
+  @@index([status, created_at], map: "ai_chat_logs_status_created_at")
+  @@index([topic, created_at], map: "ai_chat_logs_topic_created_at")
+  @@map("ai_chat_logs")
+}
+
+enum AiChatLogStatus {
+  dijawab
+  ditolak
+  gagal
+
+  @@map("ai_chat_logs_status")
+}
+
+/// Log audit: setiap perubahan data (POST/PUT/PATCH/DELETE), login/logout, dan akses berkas sensitif
+/// dari dashboard maupun aplikasi mobile. Body permintaan TIDAK disimpan (bisa berisi password/data pribadi).
+model AuditLog {
+  id          BigInt         @id @default(autoincrement())
+  source      AuditLogSource
+  actor_type  AuditLogActor
+  actor_id    BigInt?
+  actor_label String?        @db.VarChar(120)
+  action      String         @db.VarChar(10)
+  path        String         @db.VarChar(191)
+  status_code Int            @db.SmallInt
+  ip          String?        @db.VarChar(45)
+  request_id  String?        @db.VarChar(64)
+  duration_ms Int
+  created_at  DateTime       @db.DateTime(3)
+
+  @@index([created_at], map: "audit_logs_created_at")
+  @@index([source, created_at], map: "audit_logs_source_created_at")
+  @@index([actor_type, actor_id, created_at], map: "audit_logs_actor_created_at")
+  @@index([status_code, created_at], map: "audit_logs_status_created_at")
+  @@map("audit_logs")
+}
+
+enum AuditLogSource {
+  dashboard
+  mobile
+
+  @@map("audit_logs_source")
+}
+
+enum AuditLogActor {
+  staf
+  pengunjung
+  anonim
+
+  @@map("audit_logs_actor_type")
+}

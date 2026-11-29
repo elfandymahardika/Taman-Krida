@@ -169,6 +169,14 @@ Flutter (layar chat) ──► POST /api/assistant/chat ──► Google Gemini 
 - **Konfigurasi** (`.env`): `GEMINI_API_KEY` (awalan `AQ.` atau `AIza`; kosong = fitur nonaktif, endpoint 503) dan `AI_MODEL` (kosong = `gemini-3.5-flash-lite`).
 - **Test** memakai server tiruan Gemini (tanpa kunci asli dan tanpa kuota): memeriksa loop alat, hasil alat dari database dan materi budaya, *thought signature* Gemini, riwayat percakapan, penggantian model, putaran terakhir yang dipaksa menjawab, validasi tombol, pemblokiran, kuota habis, kunci salah, dan validasi input.
 
+### Pengaman AI & log hasil AI
+
+- **Anonimisasi:** [`src/lib/aiSafety.ts`](src/lib/aiSafety.ts) mengganti email, nomor HP, NIK, nomor rekening/kartu, dan kata sandi di setiap pesan dengan `[EMAIL]`, `[TELEPON]`, `[NIK]`, `[NOMOR]`, `[RAHASIA]` sebelum dikirim ke Gemini.
+- **Prompt injection:** pertanyaan berpola injection/jailbreak dijawab penolakan tanpa memanggil AI (`looksLikeInjection`), dan system prompt aturan 7 menegaskan pesan pengguna & hasil alat adalah data.
+- **Validasi keluaran:** jawaban dipotong 2.000 karakter, tombol dicek ulang ke database, saran pertanyaan maks. 3.
+- **Log hasil AI:** setiap pertanyaan (dijawab, ditolak, atau gagal) disimpan ke tabel `ai_chat_logs` lewat [`src/models/aiLogModel.ts`](src/models/aiLogModel.ts), tanpa `visitor_id`. Topik diklasifikasikan dari alat yang dipakai (`topicOf`). Dibaca dashboard → **Analitik Tanya Krida**.
+- **Log audit:** [`src/middleware/auditTrail.ts`](src/middleware/auditTrail.ts) mencatat setiap POST/PUT/PATCH/DELETE, login/logout, dan unduhan `/api/files/:id` ke `audit_logs` (source `mobile`) tanpa body permintaan.
+
 ## Keamanan, error & logging
 
 Sama dengan API dashboard (lihat README `backend/admin-dashboard`, bagian *Keamanan, error & logging*). Urutan middleware di `src/app.ts`: **request logger → Helmet → CORS → rate limiter → parser body → routes → 404 → error handler**.

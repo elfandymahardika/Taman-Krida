@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { config } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimiter';
+import { auditTrail } from './middleware/auditTrail';
 import { requestLogger } from './middleware/requestLogger';
 import { healthCheck } from './lib/health';
 import apiRoutes from './routes/api';
@@ -49,7 +50,10 @@ app.use('/api', apiLimiter);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// 6. Rute dari authRoutes.ts & api.ts. Berkas unggahan pengunjung TIDAK disajikan statis (lihat GET /api/files/:id).
+// 6. Log audit (tabel audit_logs): perubahan data, login/logout, unduhan berkas. Lihat middleware/auditTrail.ts.
+app.use(auditTrail);
+
+// 7. Rute dari authRoutes.ts & api.ts. Berkas unggahan pengunjung TIDAK disajikan statis (lihat GET /api/files/:id).
 app.use('/api/auth', authRoutes);
 app.use('/api', apiRoutes);
 
@@ -61,7 +65,7 @@ app.get('/', (_req: Request, res: Response) => {
   });
 });
 
-// 7. Rute tidak dikenal → 404, lalu 8. error handler paling akhir.
+// 8. Rute tidak dikenal → 404, lalu 9. error handler paling akhir.
 app.use(notFoundHandler);
 app.use(errorHandler);
 

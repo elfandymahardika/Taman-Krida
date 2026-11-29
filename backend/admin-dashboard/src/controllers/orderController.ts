@@ -9,6 +9,7 @@ import { addTicketsSold, findEventById } from '../models/eventModel';
 import { addMonthlySales } from '../models/financeModel';
 import { config } from '../config/env';
 import { paginated, pageRequest } from '../lib/pagination';
+import { buildOrdersPdf, buildOrdersXlsx, ReportMeta } from '../lib/orderReport';
 import {
   countOrders,
   findOrderById,
@@ -100,6 +101,55 @@ export const exportOrdersCsv = async (req: Request, res: Response) => {
     .type('text/csv; charset=utf-8')
     .attachment(`transaksi-tkbj-${new Date().toISOString().slice(0, 10)}.csv`)
     .send(`﻿${[header.map(cell).join(','), ...lines].join('\r\n')}`);
+};
+
+/** Data & keterangan laporan (sama untuk CSV, Excel, PDF): maks. 500 transaksi sesuai filter query. */
+async function reportData(req: Request, res: Response): Promise<{ rows: ReturnType<typeof toOrder>[]; meta: ReportMeta }> {
+  const f = filterFromQuery(req.query);
+  const filter = [
+    f.type && `Jenis: ${f.type}`,
+    f.payment && `Pembayaran: ${f.payment}`,
+    f.method && `Metode: ${f.method}`,
+    f.q && `Pencarian: "${f.q.slice(0, 40)}"`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return { rows: (await listFromQuery(req.query, 500)).map(toOrder), meta: { filter, generatedAt: new Date(), by: res.locals.user.name } };
+}
+
+const reportName = (ext: string) => `transaksi-tkbj-${new Date().toISOString().slice(0, 10)}.${ext}`;
+
+/** GET /api/orders/export.xlsx — Excel: sheet Transaksi (filter, baris total) + sheet Ringkasan. */
+export const exportOrdersXlsx = async (req: Request, res: Response) => {
+  const { rows, meta } = await reportData(req, res);
+  res
+    .type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    .attachment(reportName('xlsx'))
+    .send(await buildOrdersXlsx(rows, meta));
+};
+
+/** GET /api/orders/export.pdf — PDF A4 lanskap siap cetak: ringkasan per status + tabel transaksi. */
+export const exportOrdersPdf = async (req: Request, res: Response) => {
+  const { rows, meta } = await reportData(req, res);
+  res.type('application/pdf').attachment(reportName('pdf')).send(await buildOrdersPdf(rows, meta));
+};
+
+const EXPORTERS: Record<string, (req: Request, res: Response) => Promise<unknown>> = {
+  pdf: exportOrdersPdf,
+  xlsx: exportOrdersXlsx,
+  csv: exportOrdersCsv,
+};
+
+/**
+ * GET /api/orders/export?format=pdf|xlsx|csv — URL tanpa ekstensi berkas, dipakai tombol "Unduh laporan".
+ * Ekstensi pengunduh di browser (mis. IDM) sering mencegat URL berakhiran .pdf/.xlsx sehingga fetch
+ * menerima respons kosong; nama berkas tetap dikirim lewat Content-Disposition.
+ */
+export const exportOrders = async (req: Request, res: Response) => {
+  const format = queryText(req.query.format);
+  const exporter = Object.hasOwn(EXPORTERS, format) ? EXPORTERS[format] : null;
+  if (!exporter) throw new HttpError(400, 'Format laporan harus pdf, xlsx, atau csv.');
+  await exporter(req, res);
 };
 
 export const getOrder = async (req: Request<{ id: string }>, res: Response) => {

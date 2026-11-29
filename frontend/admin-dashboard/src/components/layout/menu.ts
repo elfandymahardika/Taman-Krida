@@ -1,5 +1,7 @@
 import {
   BookOpen,
+  Bot,
+  History,
   Building2,
   CalendarDays,
   CreditCard,
@@ -42,6 +44,7 @@ export const NAV: { group: string | null; items: MenuItem[] }[] = [
       { to: '/komunitas', label: 'Direktori komunitas', icon: Users },
       { to: '/konten', label: 'Konten', icon: FileText },
       { to: '/edukasi', label: 'Edukasi budaya', icon: BookOpen },
+      { to: '/asisten-ai', label: 'Analitik Tanya Krida', icon: Bot },
     ],
   },
   {
@@ -57,6 +60,7 @@ export const NAV: { group: string | null; items: MenuItem[] }[] = [
     items: [
       { to: '/pengguna', label: 'Pengguna & peran admin', icon: ShieldCheck },
       { to: '/pengunjung', label: 'Akun pengunjung', icon: Smartphone },
+      { to: '/log-audit', label: 'Log audit', icon: History },
       { to: '/pengaturan', label: 'Pengaturan', icon: Settings },
     ],
   },

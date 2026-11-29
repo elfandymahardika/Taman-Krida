@@ -60,8 +60,10 @@ export const PAGE_MODULE: Record<string, ModuleKey> = {
   '/komunitas': 'info',
   '/konten': 'info',
   '/edukasi': 'info',
+  '/asisten-ai': 'info',
   '/pengguna': 'admin',
   '/pengunjung': 'admin',
+  '/log-audit': 'admin',
   '/pengaturan': 'admin',
 };
 

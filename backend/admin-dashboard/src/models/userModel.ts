@@ -92,6 +92,11 @@ export const updateUserPassword = async (id: number, passwordHash: string) => {
   await prisma.user.update({ where: { id: BigInt(id) }, data: { password_hash: passwordHash, updated_at: new Date() } });
 };
 
+/** Hapus akun staf. Sesi, catatan, dan dokumen ikut terhapus lewat foreign key ON DELETE CASCADE. */
+export const deleteUser = async (id: number) => {
+  await prisma.user.delete({ where: { id: BigInt(id) } });
+};
+
 export const updateUserRoleStatus = async (id: number, roleKey: RoleKey | null, status: UserStatus) => {
   await prisma.user.update({
     where: { id: BigInt(id) },

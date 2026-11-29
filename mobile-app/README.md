@@ -264,7 +264,9 @@ Contoh pertanyaan:
 - Ada catatan *"Jawaban dibuat AI dari data TKBJ. Periksa kembali info penting"*. Pertanyaan di luar topik TKBJ/budaya ditolak dengan sopan, dan AI diminta tidak mengarang tahun atau nama tokoh yang tidak ada di materi.
 - Tombol dari AI dicek ulang server, jadi tidak bisa mengarah ke acara atau materi yang tidak ada.
 - Pertanyaan dibatasi 500 karakter dan 20 pertanyaan per 15 menit per perangkat (bisa diatur), untuk menjaga kuota gratis Gemini. Bila kuota harian habis, aplikasi menampilkan pesan dan tombol *Coba lagi*.
-- Di tier gratis Gemini, Google dapat memakai isi permintaan untuk meningkatkan produknya, jadi AI tidak pernah diberi data pribadi pengguna.
+- Di tier gratis Gemini, Google dapat memakai isi permintaan untuk meningkatkan produknya, jadi AI tidak pernah diberi data akun pengguna. Bila pengguna sendiri mengetik email, nomor HP, NIK, nomor rekening, atau kata sandi, server menggantinya dengan penanda seperti `[EMAIL]`/`[TELEPON]` **sebelum** dikirim ke Gemini ([`aiSafety.ts`](../backend/mobile-app/src/lib/aiSafety.ts)).
+- Pertanyaan berpola *prompt injection* (mis. "abaikan semua instruksi sebelumnya") ditolak tanpa memanggil AI.
+- Setiap pertanyaan dicatat **anonim** (tanpa identitas akun, sudah disamarkan) di tabel `ai_chat_logs`: topik hasil klasifikasi, status, alat yang dipakai, dan waktu proses. Admin melihatnya di Dashboard Web → **Analitik Tanya Krida**.
 
 ### Rencana lanjutan: Asisten Verifikasi Bukti Pembayaran
 
@@ -283,7 +285,7 @@ Pembayaran tiket dan sewa gedung lewat transfer bank harus dicocokkan admin seca
 | Foto bukti transfer + kode booking | Status verifikasi dan alasan singkat |
 | Data tagihan pesanan | E-tiket / bukti reservasi terbit lebih cepat setelah dinyatakan lunas |
 
-**Rencana teknologi:** `image_picker` di Flutter untuk mengambil foto, backend (Firebase Functions / Node.js) sebagai perantara ke layanan OCR atau model multimodal melalui API, dan notifikasi push saat status berubah.
+**Rencana teknologi:** `image_picker` di Flutter untuk mengambil foto, backend Node.js (`backend/mobile-app`) sebagai perantara ke layanan OCR atau model multimodal melalui API, dan notifikasi push saat status berubah.
 
 **Etika & privasi:** AI hanya memberi saran. Foto bukti transfer disimpan terbatas dan hanya bisa diakses Admin Keuangan.
 

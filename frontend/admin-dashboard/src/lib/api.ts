@@ -70,16 +70,22 @@ export async function api<T = any>(path: string, options?: RequestOptions): Prom
   return res.status === 204 ? null : res.json()
 }
 
-/** Unduh berkas dari API (mis. CSV) memakai sesi login. */
+/** Unduh berkas dari API (mis. laporan PDF/Excel/CSV) memakai sesi login. */
 export async function download(path: string) {
   const res = await request(path)
+  const blob = await res.blob()
+  // Respons kosong (204 / 0 byte) biasanya berarti ekstensi pengunduh di browser (mis. IDM) mencegat permintaan.
+  if (res.status === 204 || blob.size === 0) {
+    throw new ApiError('Berkas kosong diterima. Bila memakai ekstensi pengunduh (mis. IDM), nonaktifkan untuk situs ini lalu coba lagi.', res.status)
+  }
   const name = /filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'unduhan'
-  const url = URL.createObjectURL(await res.blob())
+  const url = URL.createObjectURL(blob)
   const a = Object.assign(document.createElement('a'), { href: url, download: name })
   document.body.append(a)
   a.click()
   a.remove()
-  URL.revokeObjectURL(url)
+  // Dilepas belakangan: sebagian browser membatalkan unduhan bila URL sementara langsung dicabut.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
   return name
 }
 

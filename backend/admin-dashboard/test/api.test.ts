@@ -659,16 +659,80 @@ describe('pengguna & peran', () => {
     assert.equal((await call(`/users/${self.id}`, { token: admin, method: 'PATCH', body: { status: 'Nonaktif' } })).status, 409)
   })
 
-  test('undang staf', async () => {
+  test('tambah staf: akun langsung aktif dengan password awal dan bisa login', async () => {
     const admin = await login('admin', 'admin123')
-    const dup = await call('/users', { token: admin, method: 'POST', body: { name: 'Siti', email: 'siti.rahma@tkbj.jatimprov.go.id', roleKey: 'konten' } })
-    assert.ok(dup.body.fields.email)
-    const invited = await call('/users', { token: admin, method: 'POST', body: { name: 'Dian Puspita', email: 'dian.p@tkbj.jatimprov.go.id', roleKey: 'sewa' } })
-    assert.equal(invited.status, 201)
-    assert.equal(invited.body.status, 'Undangan')
-    assert.equal(invited.body.initials, 'DP')
+    const bad = await call('/users', {
+      token: admin,
+      method: 'POST',
+      body: { name: 'Si', email: 'siti.rahma@tkbj.jatimprov.go.id', username: 'nur.aini', roleKey: 'admin', password: 'lemah' },
+    })
+    assert.equal(bad.status, 400)
+    for (const field of ['nama', 'email', 'username', 'peran', 'password']) assert.ok(bad.body.fields[field], field)
+
+    const created = await call('/users', {
+      token: admin,
+      method: 'POST',
+      body: { name: 'Dian Puspita', email: 'dian.p@tkbj.jatimprov.go.id', roleKey: 'sewa', password: 'Rahasia123' },
+    })
+    assert.equal(created.status, 201)
+    assert.equal(created.body.status, 'Aktif')
+    assert.equal(created.body.username, 'dian.p', 'username dari email bila dikosongkan')
+    assert.equal(created.body.initials, 'DP')
+    assert.equal((await prisma.user.findUnique({ where: { username: 'dian.p' } }))!.password_hash.startsWith('$2'), true, 'password di-hash bcrypt')
+    const dian = await login('dian.p', 'Rahasia123')
+    assert.equal((await call('/rentals', { token: dian })).status, 200)
     const roles = (await call('/users/roles', { token: admin })).body
-    assert.equal(roles.roles.find((r) => r.key === 'sewa').staff, 3) // wahyu.h, rina.s, + undangan baru
+    assert.equal(roles.roles.find((r) => r.key === 'sewa').staff, 3) // wahyu.h, rina.s, + staf baru
+
+    const custom = await call('/users', {
+      token: admin,
+      method: 'POST',
+      body: { name: 'Eko Wibowo', email: 'eko@tkbj.jatimprov.go.id', username: 'eko.w', roleKey: 'konten', password: 'Rahasia123' },
+    })
+    assert.equal(custom.body.username, 'eko.w')
+    assert.equal((await call('/users', { token: dian, method: 'POST', body: {} })).status, 403, 'hanya Administrator utama')
+  })
+
+  test('atur kata sandi staf: sesi lama dicabut, akun Undangan menjadi Aktif', async () => {
+    const admin = await login('admin', 'admin123')
+    const staff = (await call('/users', { token: admin })).body
+    const eko = staff.find((s) => s.username === 'eko.w')
+    const ekoToken = await login('eko.w', 'Rahasia123')
+    assert.equal((await call(`/users/${eko.id}/password`, { token: admin, method: 'PUT', body: { password: 'pendek' } })).status, 400)
+    assert.equal((await call(`/users/${eko.id}/password`, { token: admin, method: 'PUT', body: { password: 'BaruSekali9' } })).status, 200)
+    assert.equal((await call('/contents', { token: ekoToken })).status, 401, 'token lama tidak berlaku')
+    assert.equal((await call('/auth/login', { method: 'POST', body: { username: 'eko.w', password: 'Rahasia123' } })).status, 401)
+    await login('eko.w', 'BaruSekali9')
+
+    await prisma.user.update({ where: { id: BigInt(eko.id) }, data: { status: 'Undangan', password_hash: '!' } })
+    const activated = await call(`/users/${eko.id}/password`, { token: admin, method: 'PUT', body: { password: 'Aktivasi123' } })
+    assert.equal(activated.body.status, 'Aktif')
+    await login('eko.w', 'Aktivasi123')
+
+    const self = staff.find((s) => s.username === 'admin')
+    assert.equal((await call(`/users/${self.id}/password`, { token: admin, method: 'PUT', body: { password: 'BaruSekali9' } })).status, 409)
+  })
+
+  test('hapus staf: akun, sesi, catatan & dokumen hilang; admin utama dan akun sendiri dilindungi', async () => {
+    const admin = await login('admin', 'admin123')
+    const staff = (await call('/users', { token: admin })).body
+    const eko = staff.find((s) => s.username === 'eko.w')
+    const ekoToken = await login('eko.w', 'Aktivasi123')
+    assert.equal((await call('/notes', { token: ekoToken, method: 'POST', body: { title: 'Catatan Eko', content: 'Isi catatan yang cukup panjang.' } })).status, 201)
+
+    const removed = await call(`/users/${eko.id}`, { token: admin, method: 'DELETE' })
+    assert.equal(removed.status, 204)
+    assert.equal(await prisma.user.findUnique({ where: { id: BigInt(eko.id) } }), null)
+    assert.equal(await prisma.note.count({ where: { user_id: BigInt(eko.id) } }), 0)
+    assert.equal(await prisma.session.count({ where: { user_id: BigInt(eko.id) } }), 0)
+    assert.equal((await call('/contents', { token: ekoToken })).status, 401)
+    assert.equal((await call(`/users/${eko.id}`, { token: admin, method: 'DELETE' })).status, 404)
+    assert.equal((await call('/users/abc', { token: admin, method: 'DELETE' })).status, 404)
+
+    const self = staff.find((s) => s.username === 'admin')
+    assert.equal((await call(`/users/${self.id}`, { token: admin, method: 'DELETE' })).status, 409)
+    const konten = await login('siti.rahma', 'tkbj2026')
+    assert.equal((await call(`/users/${staff.find((s) => s.username === 'dian.p').id}`, { token: konten, method: 'DELETE' })).status, 403)
   })
 })
 
@@ -893,7 +957,7 @@ describe('CHECK POINT 11: middleware auth, peran, dan pembatas', () => {
 
   test('Prisma: skema & migration sudah diterapkan di database test', async () => {
     const migrations = await prisma.$queryRaw<{ migration_name: string }[]>`SELECT migration_name FROM _prisma_migrations ORDER BY migration_name`
-    assert.deepEqual(migrations.map((m) => m.migration_name), ['0_init', '1_blob_file_urls', '2_event_image', '3_culture_topics', '4_culture_video', '5_admin_managed_fields', '6_visitor_status'])
+    assert.deepEqual(migrations.map((m) => m.migration_name), ['0_init', '1_blob_file_urls', '2_event_image', '3_culture_topics', '4_culture_video', '5_admin_managed_fields', '6_visitor_status', '7_ai_audit_logs'])
     assert.equal(await prisma.user.count(), (await call('/users', { token: await login('admin', 'admin123') })).body.length)
   })
 })
@@ -1066,5 +1130,69 @@ describe('produksi: health check', () => {
     assert.equal(typeof body.dbLatencyMs, 'number')
     // /api/health memakai handler yang sama.
     assert.equal((await call('/health')).body.database, 'up')
+  })
+})
+
+describe('laporan transaksi: PDF & Excel', () => {
+  const fetchFile = async (path: string, token: string) => {
+    const res = await fetch(base + path, { headers: { authorization: `Bearer ${token}` } })
+    return { status: res.status, type: res.headers.get('content-type') ?? '', name: res.headers.get('content-disposition') ?? '', data: Buffer.from(await res.arrayBuffer()) }
+  }
+  const pageCount = (pdf: Buffer) => (pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length
+
+  test('Excel: sheet Transaksi sesuai filter + baris total, sheet Ringkasan per status', async () => {
+    const ExcelJS = (await import('exceljs')).default
+    const admin = await login('admin', 'admin123')
+    const file = await fetchFile('/orders/export.xlsx?type=Tiket', admin)
+    assert.equal(file.status, 200)
+    assert.match(file.type, /spreadsheetml/)
+    assert.match(file.name, /transaksi-tkbj-\d{4}-\d{2}-\d{2}\.xlsx/)
+
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(file.data as any)
+    const ws = wb.getWorksheet('Transaksi')!
+    assert.match(String(ws.getCell('A2').value), /Jenis: Tiket/)
+    assert.equal(ws.getRow(4).getCell(1).value, 'ID')
+    const ids: string[] = []
+    for (let r = 5; r < ws.rowCount; r++) ids.push(String(ws.getRow(r).getCell(1).value))
+    const expected = (await call('/orders?type=Tiket&limit=500', { token: admin })).body
+    assert.deepEqual(ids, expected.map((o: any) => o.id))
+    const total = ws.getRow(ws.rowCount).getCell(7).value as any
+    assert.equal(total.result, expected.reduce((s: number, o: any) => s + o.amount, 0))
+    const summary = wb.getWorksheet('Ringkasan')!
+    assert.deepEqual(summary.getColumn(1).values.slice(1), ['Status pembayaran', 'Lunas', 'Perlu verifikasi', 'Menunggu bayar', 'Total'])
+  })
+
+  test('PDF: berkas valid, tanpa halaman kosong; hak akses sama dengan CSV', async () => {
+    const admin = await login('admin', 'admin123')
+    const file = await fetchFile('/orders/export.pdf', admin)
+    assert.equal(file.status, 200)
+    assert.equal(file.type, 'application/pdf')
+    assert.equal(file.data.subarray(0, 5).toString(), '%PDF-')
+    assert.ok(pageCount(file.data) >= 1)
+
+    const { buildOrdersPdf } = await import('../src/lib/orderReport')
+    const meta = { filter: '', generatedAt: new Date(), by: 'Uji' }
+    assert.equal(pageCount(await buildOrdersPdf([], meta)), 1)
+    const many = Array.from({ length: 60 }, (_, i) => ({
+      id: `TK-${i}`, type: 'Tiket', customer: 'Pemesan Uji', service: 'Pagelaran Wayang Kulit', serviceDate: '2026-10-02',
+      qty: 1, amount: 50000, payment: 'Lunas', method: 'QRIS', createdAt: new Date().toISOString(),
+    })) as any
+    const pages = pageCount(await buildOrdersPdf(many, meta))
+    assert.ok(pages >= 2 && pages <= 4, `60 baris → ${pages} halaman (nomor halaman tidak boleh menambah halaman kosong)`)
+
+    // URL tanpa ekstensi (dipakai tombol Unduh laporan) → berkas & nama yang sama.
+    for (const [format, type] of [['pdf', 'application/pdf'], ['xlsx', 'spreadsheetml'], ['csv', 'text/csv']]) {
+      const viaQuery = await fetchFile(`/orders/export?format=${format}`, admin)
+      assert.equal(viaQuery.status, 200, format)
+      assert.ok(viaQuery.type.includes(type), format)
+      assert.ok(viaQuery.name.endsWith(`.${format}`), viaQuery.name)
+      assert.ok(viaQuery.data.length > 0)
+    }
+    assert.equal((await fetchFile('/orders/export?format=exe', admin)).status, 400)
+
+    const konten = await login('siti.rahma', 'tkbj2026') // tanpa akses modul Transaksi
+    assert.equal((await fetchFile('/orders/export.pdf', konten)).status, 403)
+    assert.equal((await fetchFile('/orders/export.xlsx', konten)).status, 403)
   })
 })

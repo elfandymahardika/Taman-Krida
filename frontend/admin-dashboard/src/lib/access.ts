@@ -33,8 +33,10 @@ export const PAGE_MODULE: Record<string, Module> = {
   '/komunitas': 'info',
   '/konten': 'info',
   '/edukasi': 'info',
+  '/asisten-ai': 'info',
   '/pengguna': 'admin',
   '/pengunjung': 'admin',
+  '/log-audit': 'admin',
   '/pengaturan': 'admin',
 }
 

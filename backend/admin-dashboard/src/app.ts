@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { config } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimiter';
+import { auditTrail } from './middleware/auditTrail';
 import { requestLogger } from './middleware/requestLogger';
 import { healthCheck } from './lib/health';
 import apiRoutes from './routes/api';
@@ -74,7 +75,10 @@ app.use(
   }),
 );
 
-// 7. Rute: /api/auth (authRoutes.ts) lalu rute lain (api.ts)
+// 7. Log audit (tabel audit_logs): perubahan data, login/logout, dan akses berkas sensitif. Lihat middleware/auditTrail.ts.
+app.use(auditTrail);
+
+// 8. Rute: /api/auth (authRoutes.ts) lalu rute lain (api.ts)
 app.use('/api/auth', authRoutes);
 app.use('/api', apiRoutes);
 
@@ -86,7 +90,7 @@ app.get('/', (_req: Request, res: Response) => {
   });
 });
 
-// 8. Rute tidak dikenal → 404, lalu 9. error handler paling akhir.
+// 9. Rute tidak dikenal → 404, lalu 10. error handler paling akhir.
 app.use(notFoundHandler);
 app.use(errorHandler);
 

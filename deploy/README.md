@@ -136,6 +136,10 @@ lolos sebelum merge.
 
 Selama `DEPLOY_HOST` kosong, job `deploy` dilewati; CI dan publish image tetap berjalan.
 
+## 6. Hak akses database (least privilege)
+
+[`mysql/hak-akses.sql`](mysql/hak-akses.sql) membuat tiga user MySQL: `tkbj_migrate` (DDL, hanya untuk migration/seeder), `tkbj_admin_api` (DML; `audit_logs` hanya SELECT + INSERT, `ai_chat_logs` hanya SELECT), dan `tkbj_mobile_api` (baca data publik + tulis data pengunjung; tidak bisa membaca `users`, `sessions`, `notes`, `documents`, `finance_monthly`). Jalankan sebagai root setelah migration pertama, lalu isi `DB_USER`/`DB_PASSWORD` tiap backend dengan user terbatasnya. Cara pakai ada di kepala berkas.
+
 ## Perintah sehari-hari (di folder `deploy/`)
 
 ```bash

@@ -352,7 +352,7 @@ Pratinjau tampilannya ada di halaman **Transaksi & pembayaran**, pada panel "Ver
 - Data contoh mengacu pada periode **Oktober 2026** (hari ini pada data contoh: 2 Oktober 2026), ditambah data September untuk perbandingan periode.
 - **Semua halaman** membaca & menyimpan data lewat backend, termasuk Profil & denah, Virtual galeri (unggah berkas sungguhan), Konten, Pengguna & peran, dan Pengaturan.
 - Hak akses tiap peran mengikuti matriks di halaman *Pengguna & peran* dan ditegakkan di dua lapis: UI (menu, halaman 403, mode lihat saja) dan backend (403). Lihat [Tugas #9](#tugas-9--autentikasi--otorisasi).
-- Masih berupa rancangan (tidak memproses apa pun): ringkasan harian lewat email, verifikasi dua langkah, kirim ulang tiket, dan alur aktivasi undangan staf.
+- Masih berupa rancangan (tidak memproses apa pun): ringkasan harian lewat email, verifikasi dua langkah, dan kirim ulang tiket.
 - Untuk mengembalikan data acara ke kondisi awal, klik **Pulihkan data contoh** di bawah tabel *Daftar acara*. Untuk seluruh data, jalankan `npm run seed` di backend.
 - Unduh laporan format CSV benar-benar mengunduh transaksi dari backend; format PDF/Excel belum tersedia.
 

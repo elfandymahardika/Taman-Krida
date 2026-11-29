@@ -11,7 +11,7 @@ export function BolehUbah({ module, children }: { module: Module; children: Reac
   return useAccess().canEdit(module) ? children : null
 }
 
-/** Tombol "Unduh laporan" (CSV transaksi) — hanya untuk peran yang boleh melihat modul Transaksi. */
+/** Tombol "Unduh laporan" (PDF / Excel / CSV transaksi) — hanya untuk peran yang boleh melihat modul Transaksi. */
 export function TombolUnduhLaporan() {
   const download = useDownloadReport()
   if (!useAccess().canView('payments')) return null

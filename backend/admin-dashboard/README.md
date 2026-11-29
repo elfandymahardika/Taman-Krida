@@ -153,7 +153,7 @@ Hak akses per modul (didefinisikan di `src/lib/roles.ts`, ditampilkan sebagai ma
 - Data campuran disaring per peran: ringkasan dashboard (nilai pendapatan & antrean tugas), pencarian global, notifikasi, dan log aktivitas hanya berisi modul yang boleh dilihat. Pesanan tiket boleh dilihat peran yang punya akses *Acara & tiket* walau tanpa akses *Transaksi*.
 - Peran dan status dibaca ulang dari database pada setiap permintaan, jadi perubahan peran dan penonaktifan akun langsung berlaku.
 
-Undangan staf dari admin berstatus *Undangan* dan belum bisa masuk (alur aktivasi belum dibuat).
+Administrator utama menambah staf langsung lewat `POST /api/users` (nama, email, username opsional, peran, password awal) → akun *Aktif* dan bisa login. `PUT /api/users/:id/password` mengatur ulang password (sesi lama dicabut; akun lama berstatus *Undangan* menjadi *Aktif*). `DELETE /api/users/:id` menghapus akun beserta sesi, catatan, dan dokumennya (berkas dihapus dari storage); log aktivitas & audit tetap ada. Administrator utama dan akun sendiri tidak bisa diubah atau dihapus.
 
 ## Keamanan, error & logging
 
@@ -193,7 +193,7 @@ Semua endpoint selain `/api/health`, `/api/auth/register`, dan `/api/auth/login`
 | `POST /api/events/reset` | Pulihkan data contoh acara (admin) |
 | `GET /api/orders` | Transaksi tiket & sewa; filter `type`, `payment`, `method` (awalan), `ticket` (`aktif`/`belum`), `eventId`, `q`. Dengan `?page=1&limit=10` → **paginasi di database** `{ data, pagination: { page, limit, total, totalPages } }` (limit maks. 100); tanpa `page` → array biasa (maks. `limit`, bawaan 100) |
 | `GET /api/orders/stats` | Angka kartu Transaksi dari seluruh data: `{ verify, waiting, month: { key, ticket, rental } }` |
-| `GET /api/orders/export.csv` | Unduh transaksi sebagai CSV |
+| `GET /api/orders/export?format=pdf\|xlsx\|csv` | Unduh laporan transaksi (filter sama dengan daftar, maks. 500): **PDF** A4 lanskap siap cetak (ringkasan per status + tabel, nomor halaman), **Excel** (sheet Transaksi dengan filter & baris total, sheet Ringkasan), atau CSV. Alias: `/orders/export.pdf`, `.xlsx`, `.csv`. Dibuat di [`lib/orderReport.ts`](src/lib/orderReport.ts) (pdfkit, exceljs). |
 | `POST /api/orders/:id/verify` | Verifikasi bukti transfer → lunas |
 | `POST /api/orders/:id/reject` | Minta pemesan mengunggah bukti ulang |
 | `POST /api/orders/:id/payment` | Catat pembayaran manual `{ amount, method, note }` |
@@ -224,6 +224,17 @@ Semua endpoint selain `/api/health`, `/api/auth/register`, dan `/api/auth/login`
 | `POST /api/upload` | Unggah `multipart/form-data` field `file` (JPG/PNG/WEBP/PDF ≤ 5 MB) → `201 { data }` |
 | `GET /api/upload/list` | Dokumen milik sendiri (admin: semua) + batas unggahan & mode storage |
 | `DELETE /api/upload/:id` | Hapus file fisik lalu metadata; dokumen orang lain → **404** (admin boleh semua) |
+
+## Analitik AI & log audit (UAS)
+
+Migration `7_ai_audit_logs` menambah dua tabel:
+
+| Tabel | Ditulis oleh | Endpoint baca | Akses |
+|---|---|---|---|
+| `ai_chat_logs` — hasil pemrosesan Tanya Krida (anonim) | API mobile | `GET /api/ai/stats?days=`, `GET /api/ai/logs?q=&status=&topic=&flag=pii|injection&page=` | modul Informasi & komunitas (lihat) |
+| `audit_logs` — jejak perubahan data, login/logout, akses berkas | middleware [`auditTrail.ts`](src/middleware/auditTrail.ts) di kedua API | `GET /api/audit-logs?q=&source=&result=&page=`, `GET /api/audit-logs/stats` | Administrator utama |
+
+Audit dicatat setelah respons selesai (status akhir ikut tersimpan, termasuk 401/403). Body permintaan tidak disimpan. `request_id` sama dengan header `X-Request-Id` dan log pino. Pengaturan → "log aktivitas" hanya mematikan feed `activity`, bukan `audit_logs`.
 
 ## Modul 02 — Catatan staf
 

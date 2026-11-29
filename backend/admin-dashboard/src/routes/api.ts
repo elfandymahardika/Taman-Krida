@@ -1,6 +1,8 @@
 import express, { Router } from 'express';
 import { config } from '../config/env';
 import { healthCheck } from '../lib/health';
+import * as aiLogs from '../controllers/aiLogController';
+import * as audit from '../controllers/auditController';
 import * as communities from '../controllers/communityController';
 import * as contents from '../controllers/contentController';
 import * as culture from '../controllers/cultureController';
@@ -76,7 +78,10 @@ router.delete('/events/:id', eventsEdit, events.removeEvent);
 const paymentsEdit = [requireView('payments'), requireAccess('payments')];
 router.get('/orders', orders.getOrders);
 router.get('/orders/stats', requireView('payments'), orders.getOrderStats);
+router.get('/orders/export', requireView('payments'), orders.exportOrders);
 router.get('/orders/export.csv', requireView('payments'), orders.exportOrdersCsv);
+router.get('/orders/export.xlsx', requireView('payments'), orders.exportOrdersXlsx);
+router.get('/orders/export.pdf', requireView('payments'), orders.exportOrdersPdf);
 router.get('/orders/:id', requireView('payments'), orders.getOrder);
 router.get('/orders/:id/proof', requireView('payments'), visitorFiles.getOrderProof);
 router.post('/orders/:id/verify', paymentsEdit, orders.verifyOrder);
@@ -139,6 +144,10 @@ router.put('/culture/:id/video', infoEdit, culture.setCultureVideoLink);
 router.delete('/culture/:id/video', infoEdit, culture.removeCultureVideo);
 router.delete('/culture/:id', infoEdit, culture.removeCultureTopic);
 
+// Analitik Tanya Krida: hasil pemrosesan AI dari aplikasi mobile (tabel ai_chat_logs, hanya baca)
+router.get('/ai/stats', infoView, aiLogs.getAiStats);
+router.get('/ai/logs', infoView, aiLogs.getAiLogs);
+
 router.get('/communities', infoView, communities.getCommunities);
 router.post('/communities', infoEdit, communities.addCommunity);
 router.post('/communities/:id/approve', infoEdit, communities.approveCommunity);
@@ -165,7 +174,9 @@ const adminView = requireRole('admin');
 const adminEdit = requireRole('admin');
 router.get('/users', adminView, users.getUsers);
 router.get('/users/roles', adminView, users.getRoles);
-router.post('/users', adminEdit, users.inviteUser);
+router.post('/users', adminEdit, users.createStaff);
+router.put('/users/:id/password', adminEdit, users.setStaffPassword);
+router.delete('/users/:id', adminEdit, users.removeStaff);
 router.post('/users/:id/approve', adminEdit, users.approveUser);
 router.post('/users/:id/reject', adminEdit, users.rejectUser);
 router.patch('/users/:id', adminEdit, users.updateUser);
@@ -175,6 +186,10 @@ router.get('/visitors', adminView, visitors.getVisitors);
 router.get('/visitors/stats', adminView, visitors.getVisitorStats);
 router.get('/visitors/:id', adminView, visitors.getVisitor);
 router.patch('/visitors/:id', adminEdit, visitors.setVisitorAccountStatus);
+
+// Log audit kedua API (tabel audit_logs, ditulis middleware/auditTrail.ts)
+router.get('/audit-logs', adminView, audit.getAuditLogs);
+router.get('/audit-logs/stats', adminView, audit.getAuditStats);
 
 router.get('/settings', adminView, settings.getPanelSettings);
 router.put('/settings', adminEdit, settings.savePanelSettings);

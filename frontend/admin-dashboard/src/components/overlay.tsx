@@ -3,10 +3,25 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Check } from 'lucide-react'
+import { unstable_rethrow } from 'next/navigation'
 import { Field } from './ui'
 import type { FieldProps } from './ui'
 import { download } from '../lib/api'
 import type { ApiError, FieldErrors } from '../lib/api'
+
+/**
+ * `redirect()`/`notFound()` di Server Action (mis. logout) bekerja dengan melempar error khusus Next.js; Next sudah
+ * memindahkan halaman, jadi error itu bukan kegagalan dan tidak boleh tampil sebagai pesan error di modal.
+ * `unstable_rethrow` melempar ulang hanya error internal Next tersebut (lihat docs Next: unstable_rethrow).
+ */
+export function isNavigationError(err: unknown) {
+  try {
+    unstable_rethrow(err)
+    return false
+  } catch {
+    return true
+  }
+}
 
 /** Isian formulir dari FormData: teks, atau File untuk kolom berkas. */
 export type FormValues = Record<string, any>
@@ -175,6 +190,7 @@ function FormModal({
           try {
             await onSubmit(data)
           } catch (e) {
+            if (isNavigationError(e)) return close()
             const err = e as ApiError
             // Error validasi dari backend ditampilkan di kolom terkait; error lain di atas tombol.
             setBusy(false)
@@ -293,6 +309,12 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
       toast(success)
       return true
     } catch (err) {
+      // Aksi yang berakhir dengan redirect (mis. Keluar → /login): halaman sudah pindah, cukup tutup modal.
+      if (isNavigationError(err)) {
+        close()
+        toast(success)
+        return true
+      }
       toast((err as Error).message, 'error')
       return false
     }
@@ -357,20 +379,25 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
   )
 }
 
-const CSV = 'Format CSV (transaksi)'
+/** Format laporan transaksi → endpoint backend (data & hak akses sama). URL tanpa ekstensi agar tidak dicegat ekstensi pengunduh. */
+const REPORT_FORMATS: Record<string, string> = {
+  'Format PDF (siap cetak)': '/orders/export?format=pdf',
+  'Format Excel (.xlsx)': '/orders/export?format=xlsx',
+  'Format CSV (data mentah)': '/orders/export?format=csv',
+}
 
-/** Aksi bersama "Unduh laporan" → pilih format → CSV diunduh dari backend. */
+/** Aksi bersama "Unduh laporan" → pilih format → berkas dibuat backend lalu diunduh. */
 export function useDownloadReport() {
   const { showChoice, toast } = useOverlay()
   return () =>
     showChoice({
       title: 'Unduh laporan',
-      subtitle: 'Pilih format laporan yang ingin diunduh.',
-      options: [CSV, 'Format PDF', 'Format Excel (.xlsx)'],
+      subtitle: 'Laporan transaksi tiket & sewa gedung (maks. 500 transaksi terbaru) beserta ringkasan per status pembayaran.',
+      options: Object.keys(REPORT_FORMATS),
       onChoose: async (o) => {
-        if (o !== CSV) return toast(`${o.replace('Format ', '')} belum tersedia di prototipe. Gunakan CSV.`, 'info')
+        toast('Menyiapkan laporan…', 'info')
         try {
-          toast(`Laporan diunduh: ${await download('/orders/export.csv')}`)
+          toast(`Laporan diunduh: ${await download(REPORT_FORMATS[o])}`)
         } catch (err) {
           toast((err as Error).message, 'error')
         }
