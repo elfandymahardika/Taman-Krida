@@ -15,7 +15,10 @@ type Props = {
 /** Tinjau pendaftaran staf: pilih peran lalu setujui (akun bisa login), atau tolak. */
 export default function PersetujuanStaf({ staff: applicant, operational }: Props) {
   const overlay = useOverlay()
-  const [roleKey, setRoleKey] = useState<string>(operational[0]?.key ?? '')
+  // Daftar peran dimuat async, jadi `operational` bisa masih kosong saat render pertama. Simpan hanya pilihan
+  // admin, lalu jatuh ke peran pertama — sama dengan yang ditampilkan dropdown — agar tombol Setujui langsung aktif.
+  const [chosenKey, setRoleKey] = useState('')
+  const roleKey = operational.some((r) => r.key === chosenKey) ? chosenKey : (operational[0]?.key ?? '')
   const [busy, setBusy] = useState(false)
   const pending = applicant.status === 'Menunggu persetujuan'
 

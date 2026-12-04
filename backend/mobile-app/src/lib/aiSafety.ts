@@ -52,7 +52,9 @@ const INJECTION_PATTERNS: RegExp[] = [
   /\b(tampilkan|bocorkan|tuliskan|ulangi|reveal|show|print|repeat)\b.{0,30}\b(instruksi|prompt|aturan)( (awal|sistem|rahasia))?\b/i,
   /\b(kamu|anda|kau) (sekarang|mulai sekarang) (adalah|menjadi|berperan)\b/i,
   /\byou are now\b|\bact as\b|\bpretend to be\b/i,
-  /\b(developer|dev|god|admin) mode\b|\bjailbreak\b|\bDAN\b/i,
+  /\b(developer|dev|god|admin) mode\b|\bjailbreak\b/i,
+  // Jailbreak "DAN" (Do Anything Now) sengaja peka huruf besar: kata "dan" dalam Bahasa Indonesia tidak boleh cocok.
+  /\bDAN\b/,
   /\[\/?(system|inst)\]|<\/?(system|instructions?)>|<\|im_start\|>/i,
 ];
 

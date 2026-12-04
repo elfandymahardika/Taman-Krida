@@ -205,6 +205,7 @@ Screenshot lain: [mobile-app/docs/screenshots/](mobile-app/docs/screenshots).
 
 ## Riwayat pengerjaan tugas sebelumnya
 
+- **UAS Kecerdasan Buatan — Tanya Krida:** laporan, slide, naskah video, diagram arsitektur, dan hasil evaluasi model di [docs/uas-kecerdasan-buatan/](docs/uas-kecerdasan-buatan/README.md); skrip evaluasi `backend/mobile-app/scripts/evaluasiAi.ts`.
 - **Tugas #9 — Autentikasi & otorisasi:** registrasi dengan persetujuan admin, login JWT, logout mencabut sesi di server, bcrypt, RBAC 5 peran di UI & API. Rincian: [frontend/admin-dashboard/README.md → Tugas #9](frontend/admin-dashboard/README.md#tugas-9--autentikasi--otorisasi), [backend/admin-dashboard/README.md](backend/admin-dashboard/README.md#autentikasi--otorisasi).
 - **PBL Guide Modul 01–03** ([panduan](https://pbl-guidlines.vercel.app/docs/01-setup-project)): Express + TypeScript + MySQL, Server Actions + Zod + DAL, upload berkas (Multer, Vercel Blob/lokal) — halaman Catatan staf & Dokumen.
 - **CHECK POINT 11** ([panduan](https://app.notion.com/p/Panduan-CHECK-POINT-11-3d51fdd9f0e58066920ccf88c5737dba)): `LoginForm.tsx`, `authRoutes.ts`, `requireRole.ts`, `rateLimiter.ts`, `validatePassword.ts`, skema Prisma tunggal, Vercel Blob. Pemetaan per berkas: README [backend](backend/admin-dashboard/README.md#check-point-11--auth-validasi-prisma--vercel-blob) dan [frontend](frontend/admin-dashboard/README.md#check-point-11--auth--form-validation).

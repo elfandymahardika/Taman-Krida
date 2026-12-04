@@ -958,12 +958,21 @@ a {
   transition: background 0.15s;
 }
 
-button.table__row:hover {
+.table__row.is-clickable {
+  cursor: pointer;
+}
+
+.table__row.is-clickable:hover {
   background: #fcf9f6;
 }
 
+.table__row.is-clickable:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: -2px;
+}
+
 .table__row.is-selected,
-button.table__row.is-selected:hover {
+.table__row.is-clickable.is-selected:hover {
   background: var(--c-primary-soft);
 }
 

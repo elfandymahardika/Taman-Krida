@@ -373,21 +373,37 @@ export function DataTable<T = any>({
         </div>
         {rows.map((row, i) => {
           const key = getKey ? getKey(row) : i
-          const Tag = onRowClick ? 'button' : 'div'
+          // Baris selalu <div>: sel bisa berisi tombol aksi, dan <button> di dalam
+          // <button> tidak valid (hydration error). Baris yang bisa diklik dibuat
+          // fokusabel + bisa dipicu Enter/Spasi agar tetap ramah keyboard.
+          const clickable = Boolean(onRowClick)
           return (
-            <Tag
+            <div
               key={key}
               role="row"
-              className={`table__row ${selected === key ? 'is-selected' : ''}`}
+              className={`table__row ${clickable ? 'is-clickable' : ''} ${selected === key ? 'is-selected' : ''}`}
               style={{ gridTemplateColumns: template }}
-              onClick={onRowClick ? () => onRowClick(row, key) : undefined}
+              tabIndex={clickable ? 0 : undefined}
+              onClick={clickable ? () => onRowClick!(row, key) : undefined}
+              onKeyDown={
+                clickable
+                  ? (e) => {
+                      // Abaikan tombol yang ditekan di elemen anak (mis. tombol aksi).
+                      if (e.target !== e.currentTarget) return
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        onRowClick!(row, key)
+                      }
+                    }
+                  : undefined
+              }
             >
               {columns.map((c) => (
                 <div key={c.label} role="cell" style={{ minWidth: 0 }}>
                   {c.render(row)}
                 </div>
               ))}
-            </Tag>
+            </div>
           )
         })}
       </div>
