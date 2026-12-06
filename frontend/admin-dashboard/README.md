@@ -142,7 +142,7 @@ npm run start              # menjalankan hasil build di http://localhost:3000
 npm run analyze            # analisis ukuran bundle JavaScript (UI interaktif)
 ```
 
-Uji performa (Lighthouse) **selalu** di hasil build produksi, bukan `npm run dev` — lihat [docs/performa.md](docs/performa.md). Deployment produksi (Docker, Nginx, CI/CD): [deploy/README.md](../../deploy/README.md).
+Uji performa (Lighthouse) **selalu** di hasil build produksi, bukan `npm run dev` — lihat [docs/performa.md](docs/performa.md).
 
 ---
 

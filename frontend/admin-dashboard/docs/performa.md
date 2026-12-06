@@ -23,7 +23,7 @@ memotongnya di browser; tabel Tiket bahkan menampilkan semuanya tanpa halaman. S
 - Kartu ringkasan Transaksi kini dihitung di database (`GET /api/orders/stats`), bukan dari daftar yang dipotong —
   sebelumnya angkanya keliru bila transaksi lebih dari 100.
 - Tanpa `?page`, endpoint tetap mengembalikan array seperti dulu, jadi widget Beranda (transaksi terbaru) dan versi
-  lama dashboard tetap berjalan (penting untuk rilis tanpa downtime, lihat `deploy/README.md`).
+  lama dashboard tetap berjalan (penting saat backend dan dashboard tidak dirilis bersamaan).
 - Frontend: `transaksi/components/transaksi.tsx`, `tiket/components/tiket.tsx` memakai `withQuery()` dan tipe
   `Paginated<T>` dari `lib/api.ts`. Yang diterima browser hanya 10 baris per halaman.
 
@@ -64,7 +64,7 @@ laporan (Zod, maks. 2 KB) lalu mencatat satu baris JSON di log server; nilai `po
 {"level":"info","msg":"web-vitals","metric":"LCP","value":900,"rating":"good","path":"/login","id":"v5-1"}
 ```
 
-Di produksi: `docker compose logs dashboard | grep web-vitals`.
+Di produksi (Vercel): buka **Logs** proyek `tkbj-dashboard-admin`, lalu cari `web-vitals`.
 
 ### 5. Analisis bundle (`npx next analyze`)
 

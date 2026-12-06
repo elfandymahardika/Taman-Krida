@@ -69,7 +69,6 @@ Pendekatan **4a — Backend REST API + MySQL** (tidak memakai Firebase). Antarmu
 | [`frontend/admin-dashboard/`](frontend/admin-dashboard) | Dashboard Web administrator | Next.js 16, React 19 |
 | [`backend/admin-dashboard/`](backend/admin-dashboard) | REST API dashboard + pemilik skema/migration | Express 5, TypeScript, mysql2, Prisma |
 | [`backend/mobile-app/`](backend/mobile-app) | REST API aplikasi + Tanya Krida (AI) | Express 5, TypeScript, mysql2, Prisma, @google/genai |
-| [`deploy/`](deploy) | Docker Compose, Nginx, skrip rilis, [hak akses MySQL](deploy/mysql/hak-akses.sql) | Docker, MariaDB |
 
 ### Arsitektur pemrograman mobile: Clean Architecture
 
@@ -101,7 +100,7 @@ MySQL/MariaDB `tkbj_admin`, skema tunggal di [`backend/admin-dashboard/prisma/sc
 
 **Indexing** disesuaikan dengan query: mis. `events(date)`, `orders(created_at)`, `orders(event_id)`, `visitor_orders(booking_code)`, `visitor_notifications(visitor_id, id)`, `culture_topics(status, created_at)`, `ai_chat_logs(status, created_at)` & `(topic, created_at)`, `audit_logs(source, created_at)` & `(actor_type, actor_id, created_at)`.
 
-**Hak akses database** ([`deploy/mysql/hak-akses.sql`](deploy/mysql/hak-akses.sql)): user terpisah untuk migration (DDL), API dashboard (DML saja; `audit_logs` hanya bisa ditambah, tidak bisa diubah/dihapus), dan API mobile (tidak bisa membaca akun/sesi/catatan staf maupun keuangan).
+**Hak akses database** ([`backend/admin-dashboard/hak-akses.sql`](backend/admin-dashboard/hak-akses.sql)): user terpisah untuk migration (DDL), API dashboard (DML saja; `audit_logs` hanya bisa ditambah, tidak bisa diubah/dihapus), dan API mobile (tidak bisa membaca akun/sesi/catatan staf maupun keuangan).
 
 ## Teknologi AI: Tanya Krida
 
@@ -152,7 +151,7 @@ flutter run              # emulator Android → API http://10.0.2.2:5001/api · 
 # Build APK:            flutter build apk --release --dart-define=API_URL=<url-api>
 ```
 
-Opsional (disarankan untuk produksi): terapkan [`deploy/mysql/hak-akses.sql`](deploy/mysql/hak-akses.sql), lalu ganti `DB_USER`/`DB_PASSWORD` tiap backend ke user terbatasnya.
+Opsional (disarankan untuk produksi): terapkan [`backend/admin-dashboard/hak-akses.sql`](backend/admin-dashboard/hak-akses.sql), lalu ganti `DB_USER`/`DB_PASSWORD` tiap backend ke user terbatasnya.
 
 Akun peran dashboard: `admin`/`admin123` (Administrator utama), `nur.aini`/`tkbj2026` (Acara), `keuangan`/`keuangan123` (Keuangan), `rina.s`/`tkbj2026` (Sewa), `siti.rahma`/`tkbj2026` (Konten). Semua akun ini data contoh dari seeder, bukan kredensial produksi.
 
@@ -209,4 +208,4 @@ Screenshot lain: [mobile-app/docs/screenshots/](mobile-app/docs/screenshots).
 - **Tugas #9 — Autentikasi & otorisasi:** registrasi dengan persetujuan admin, login JWT, logout mencabut sesi di server, bcrypt, RBAC 5 peran di UI & API. Rincian: [frontend/admin-dashboard/README.md → Tugas #9](frontend/admin-dashboard/README.md#tugas-9--autentikasi--otorisasi), [backend/admin-dashboard/README.md](backend/admin-dashboard/README.md#autentikasi--otorisasi).
 - **PBL Guide Modul 01–03** ([panduan](https://pbl-guidlines.vercel.app/docs/01-setup-project)): Express + TypeScript + MySQL, Server Actions + Zod + DAL, upload berkas (Multer, Vercel Blob/lokal) — halaman Catatan staf & Dokumen.
 - **CHECK POINT 11** ([panduan](https://app.notion.com/p/Panduan-CHECK-POINT-11-3d51fdd9f0e58066920ccf88c5737dba)): `LoginForm.tsx`, `authRoutes.ts`, `requireRole.ts`, `rateLimiter.ts`, `validatePassword.ts`, skema Prisma tunggal, Vercel Blob. Pemetaan per berkas: README [backend](backend/admin-dashboard/README.md#check-point-11--auth-validasi-prisma--vercel-blob) dan [frontend](frontend/admin-dashboard/README.md#check-point-11--auth--form-validation).
-- **CHECK POINT bagian 5–7:** helmet, logging pino + request ID, error boundary; paginasi server, Core Web Vitals ([performa.md](frontend/admin-dashboard/docs/performa.md)); Docker multi-stage, Compose + Nginx, rilis tanpa downtime, GitHub Actions ([deploy/README.md](deploy/README.md)).
+- **CHECK POINT bagian 5–7:** helmet, logging pino + request ID, error boundary; paginasi server, Core Web Vitals ([performa.md](frontend/admin-dashboard/docs/performa.md)); Dockerfile multi-stage tiap aplikasi, health check `/health` & graceful shutdown.

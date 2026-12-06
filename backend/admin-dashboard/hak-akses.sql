@@ -10,7 +10,7 @@
 --
 -- Cara pakai (XAMPP, setelah `npm run migrate` sekali dengan root):
 --   1. Ganti ketiga password di bawah.
---   2. C:\xampp\mysql\bin\mysql.exe -u root < deploy/mysql/hak-akses.sql
+--   2. C:\xampp\mysql\bin\mysql.exe -u root < backend/admin-dashboard/hak-akses.sql
 --   3. backend/admin-dashboard/.env → DB_USER=tkbj_admin_api, DB_PASSWORD=...
 --      backend/mobile-app/.env      → DB_USER=tkbj_mobile_api, DB_PASSWORD=...
 --   4. Migration berikutnya: DB_USER=tkbj_migrate DB_PASSWORD=... npm run migrate
