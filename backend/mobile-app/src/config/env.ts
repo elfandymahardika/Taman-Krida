@@ -19,6 +19,17 @@ function trustProxy(value = 'loopback'): boolean | number | string {
   return /^\d+$/.test(v) ? Number(v) : v;
 }
 
+/** Satu origin CORS: teks persis, atau pola dengan `*` (mis. `http://localhost:*`) yang diubah menjadi RegExp. */
+function corsOrigin(value: string): string | RegExp {
+  if (!value.includes('*')) return value.replace(/\/+$/, '');
+  const pattern = value
+    .split('*')
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    // `*` = satu label host atau nomor port (tanpa titik), jadi `http://localhost:*` tidak cocok dengan domain lain.
+    .join('[a-zA-Z0-9-]+');
+  return new RegExp(`^${pattern}$`);
+}
+
 /** Konfigurasi aplikasi dari environment variable (.env). Koneksi database ada di config/db.ts. */
 export const config = {
   isProduction,
@@ -39,11 +50,13 @@ export const config = {
   /**
    * Origin browser (Flutter web) yang boleh memanggil API. Kosong = semua origin saat development, dan TIDAK ADA
    * origin browser di production (aplikasi Android/iOS tidak terkena CORS, jadi tetap berjalan).
+   * `*` boleh dipakai untuk port/subdomain, mis. `http://localhost:*` (port acak `flutter run -d chrome`).
    */
   corsOrigins: (process.env.CORS_ORIGINS || '')
     .split(',')
     .map((s) => s.trim())
-    .filter(Boolean),
+    .filter(Boolean)
+    .map(corsOrigin),
   /** Folder privat berkas sewa & bukti transfer (tidak disajikan statis). */
   uploadsDir: path.resolve(root, process.env.UPLOADS_DIR || 'uploads'),
   /** Alamat publik API dashboard: foto galeri unggahan admin disajikan di `<url>/uploads/...`. */

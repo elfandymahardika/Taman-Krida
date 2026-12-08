@@ -7,14 +7,19 @@ import 'package:http_parser/http_parser.dart';
 
 import '../../../domain/entities/uploaded_file.dart';
 
+/// API mobile di cloud (Vercel, database Aiven yang sama dengan dashboard).
+const cloudApiUrl = 'https://tkbj-backend-mobile.vercel.app/api';
+
 /// Alamat API mobile (backend/mobile-app).
 ///
-/// Bisa diganti saat menjalankan aplikasi, mis. untuk HP sungguhan / Ngrok:
-/// `flutter run --dart-define=API_URL=http://192.168.1.10:5001/api`.
-/// Bawaan: emulator Android memakai 10.0.2.2 (= localhost laptop).
+/// Bawaan: API di cloud, jadi aplikasi jalan tanpa menyalakan backend lokal.
+/// Untuk backend lokal: `--dart-define=API_URL=local` (emulator Android otomatis
+/// memakai 10.0.2.2 = localhost laptop), atau alamat lengkap, mis.
+/// `--dart-define=API_URL=http://192.168.1.10:5001/api`.
 String defaultApiUrl() {
   const fromEnv = String.fromEnvironment('API_URL');
-  if (fromEnv.isNotEmpty) return fromEnv;
+  if (fromEnv.isEmpty) return cloudApiUrl;
+  if (fromEnv != 'local') return fromEnv;
   final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   return isAndroid ? 'http://10.0.2.2:5001/api' : 'http://localhost:5001/api';
 }

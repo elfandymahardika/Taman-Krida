@@ -3,3 +3,8 @@ node_modules
 *.log
 uploads/
 dist
+.vercel
+.env.cloud
+*.pem
+
+.env.local

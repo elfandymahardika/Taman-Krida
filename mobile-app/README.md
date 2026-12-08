@@ -58,8 +58,14 @@ cd mobile-app
 flutter pub get
 
 # 2. Jalankan (pilih perangkat yang tersedia)
-flutter run            # emulator Android → otomatis memanggil http://10.0.2.2:5001/api
-flutter run -d chrome  # browser → http://localhost:5001/api
+flutter run            # bawaan: API cloud https://tkbj-backend-mobile.vercel.app/api
+flutter run -d chrome  # browser, juga ke API cloud (CORS mengizinkan http://localhost:*)
+```
+
+**Backend lokal** (`npm run dev` di backend/mobile-app, database XAMPP):
+
+```bash
+flutter run --dart-define=API_URL=local   # emulator Android → 10.0.2.2:5001, lainnya → localhost:5001
 ```
 
 **Alamat server lain**, misalnya HP sungguhan di Wi-Fi yang sama atau Ngrok:
