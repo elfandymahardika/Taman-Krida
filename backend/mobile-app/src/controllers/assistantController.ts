@@ -34,10 +34,13 @@ export const chat = async (req: Request, res: Response) => {
   const settings = assistantSettings();
 
   // 1. Minimisasi & anonimisasi data pribadi sebelum keluar ke layanan AI.
+  // Semua pesan di riwayat disamarkan, tetapi yang dihitung untuk log hanya pertanyaan terakhir
+  // (riwayat dikirim ulang tiap pertanyaan, jadi menjumlah semua pesan membuat angkanya terbawa ke pertanyaan berikutnya).
   let piiMasked = 0;
-  const history: ChatTurn[] = (req.body.messages as ChatTurn[]).map((m) => {
+  const messages = req.body.messages as ChatTurn[];
+  const history: ChatTurn[] = messages.map((m, i) => {
     const masked = maskPersonalData(m.content);
-    if (m.role === 'user') piiMasked += masked.count;
+    if (i === messages.length - 1 && m.role === 'user') piiMasked = masked.count;
     return { role: m.role, content: masked.text };
   });
   const question = history[history.length - 1].content;
