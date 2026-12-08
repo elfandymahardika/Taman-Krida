@@ -446,7 +446,7 @@ class _AboutCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pendopo Agung, Amphitheater & Galeri',
+                  'Pendopo, Teater Terbuka & Ruang Pameran',
                   style: AppText.poppins(13, weight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),

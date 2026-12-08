@@ -1,5 +1,6 @@
 import pool, { Queryable } from '../config/db';
 import { RowDataPacket } from 'mysql2';
+import { publicUrl } from '../services/storage.service';
 
 export interface Facility {
   id: string;
@@ -8,6 +9,8 @@ export interface Facility {
   purpose: string;
   note: string | null;
   photo: string | null;
+  /** Foto asli unggahan admin (nama berkas di uploads/ atau URL Vercel Blob). */
+  image: string | null;
   bookable: number;
   sort: number;
   /** Tarif sewa per pemakaian (Rp); hanya untuk area yang bisa disewa. */
@@ -23,6 +26,7 @@ export const toFacility = (f: Facility) => ({
   purpose: f.purpose,
   note: f.note ?? undefined,
   photo: f.photo ?? undefined,
+  imageUrl: f.image ? publicUrl(f.image) : undefined,
   bookable: Boolean(f.bookable),
   rentalRate: f.rental_rate ?? undefined,
 });
@@ -77,4 +81,9 @@ export const updateFacility = async (
     id,
   ]);
   if (f.rentalRate !== undefined) await pool.execute('UPDATE facilities SET rental_rate = ? WHERE id = ?', [f.rentalRate, id]);
+};
+
+/** Simpan/hapus foto asli area (null = kembali tanpa foto unggahan). */
+export const setFacilityImage = async (id: string, image: string | null) => {
+  await pool.execute('UPDATE facilities SET image = ? WHERE id = ?', [image, id]);
 };

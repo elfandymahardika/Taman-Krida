@@ -107,6 +107,13 @@ router.put('/profile', infoEdit, validateProfile, profile.saveProfile);
 router.get('/facilities', infoView, profile.getFacilities);
 router.post('/facilities', infoEdit, profile.addFacility);
 router.put('/facilities/:id', infoEdit, profile.editFacility);
+router.post(
+  '/facilities/:id/image',
+  infoEdit,
+  express.raw({ type: 'image/*', limit: '6mb' }),
+  profile.uploadFacilityImage,
+);
+router.delete('/facilities/:id/image', infoEdit, profile.removeFacilityImage);
 
 router.get('/media', infoView, media.getMedia);
 router.post(

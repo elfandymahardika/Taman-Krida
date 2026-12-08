@@ -238,8 +238,8 @@ Contoh pertanyaan:
 - *"Apa itu Taman Krida Budaya Jawa Timur?"*
 - *"Ceritakan sejarah Tari Remo"*, *"Apa makna warna Topeng Malangan?"*, *"Apa bedanya ludruk dan ketoprak?"*
 - *"Ada pertunjukan wayang minggu depan? Masih ada tiketnya?"*
-- *"Pendopo Agung kosong tanggal 20 Oktober malam?"*
-- *"Berapa tarif sewa Panggung Terbuka, berkas apa saja yang wajib?"*
+- *"Pendopo kosong tanggal 20 Oktober malam?"*
+- *"Berapa tarif sewa Teater Terbuka, berkas apa saja yang wajib?"*
 
 **Cara membuka:** kartu **Tanya Krida** di Beranda, atau menu **Jelajah → Tanya Krida (Asisten AI)**. Tidak perlu login.
 

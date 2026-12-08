@@ -31,8 +31,8 @@ abstract final class DummyData {
       date: DateTime(2026, 6, 3),
       startTime: '19:30',
       endTime: '23:00',
-      venue: 'Panggung Terbuka',
-      venueShort: 'Terbuka',
+      venue: 'Teater Terbuka',
+      venueShort: 'Teater Terbuka',
       imageAsset: AppImages.acaraWayang,
       price: 35000,
       quotaTotal: 300,
@@ -51,7 +51,7 @@ abstract final class DummyData {
       date: DateTime(2026, 6, 8),
       startTime: '16:00',
       endTime: '18:00',
-      venue: 'Pendopo Agung TKBJ',
+      venue: 'Pendopo Taman Krida Budaya',
       venueShort: 'Pendopo',
       imageAsset: AppImages.acaraTopeng,
       price: 25000,
@@ -72,8 +72,8 @@ abstract final class DummyData {
       date: DateTime(2026, 6, 14),
       startTime: '09:00',
       endTime: '16:00',
-      venue: 'Gedung Kesenian & Galeri',
-      venueShort: 'Gedung Kesenian',
+      venue: 'Ruang Pameran',
+      venueShort: 'Ruang Pameran',
       imageAsset: AppImages.fasilitasGedung,
       // Pola 1: tiket gratis (kuota diisi, harga 0) → e-tiket tanpa bayar.
       price: 0,
@@ -93,8 +93,8 @@ abstract final class DummyData {
       date: DateTime(2026, 6, 19),
       startTime: '19:00',
       endTime: '22:00',
-      venue: 'Panggung Terbuka',
-      venueShort: 'Terbuka',
+      venue: 'Teater Terbuka',
+      venueShort: 'Teater Terbuka',
       imageAsset: AppImages.acaraKetoprak,
       price: 30000,
       quotaTotal: 200,
@@ -116,8 +116,8 @@ abstract final class DummyData {
       date: DateTime(2026, 6, 30),
       startTime: '15:00',
       endTime: '22:00',
-      venue: 'Panggung Terbuka',
-      venueShort: 'Terbuka',
+      venue: 'Teater Terbuka',
+      venueShort: 'Teater Terbuka',
       imageAsset: AppImages.fasilitasPanggung,
       price: 0,
       quotaTotal: 0,
@@ -129,8 +129,8 @@ abstract final class DummyData {
     const Facility(
       id: 'pendopo',
       number: 1,
-      name: 'Pendopo Agung TKBJ',
-      shortName: 'Pendopo Agung',
+      name: 'Pendopo Taman Krida Budaya',
+      shortName: 'Pendopo',
       description:
           'Bangunan utama berarsitektur joglo limasan terbuka untuk '
           'pertunjukan tari kolosal & wayang.',
@@ -144,8 +144,8 @@ abstract final class DummyData {
     const Facility(
       id: 'panggung',
       number: 2,
-      name: 'Panggung Terbuka',
-      shortName: 'Panggung Terbuka',
+      name: 'Teater Terbuka',
+      shortName: 'Teater Terbuka',
       description:
           'Amfiteater ruang terbuka bernuansa alam untuk pertunjukan '
           'sendratari kolosal & festival.',
@@ -159,8 +159,8 @@ abstract final class DummyData {
     const Facility(
       id: 'galeri',
       number: 3,
-      name: 'Gedung Kesenian & Galeri',
-      shortName: 'Gedung Kesenian',
+      name: 'Ruang Pameran',
+      shortName: 'Ruang Pameran',
       description:
           'Ruang pameran seni rupa indoor modern, lokakarya kriya, dan '
           'pameran tertutup.',
@@ -174,14 +174,14 @@ abstract final class DummyData {
     const Facility(
       id: 'loket',
       number: 4,
-      name: 'Area Parkir & Pusat Informasi',
+      name: 'Area Parkir',
       shortName: 'Area Parkir',
       description:
           'Fasilitas parkir luas terkendali, area loket terintegrasi, '
           'toilet, serta mushola.',
       capacityLabel: 'Fasilitas penunjang lengkap',
       imageAsset: AppImages.fasilitasParkir,
-      mapPosition: MapPoint(-7.94228, 112.62246),
+      mapPosition: MapPoint(-7.94225, 112.62220),
     ),
   ];
 

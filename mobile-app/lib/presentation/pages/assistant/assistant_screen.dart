@@ -21,7 +21,7 @@ class AssistantScreen extends StatelessWidget {
     'Apa itu Taman Krida Budaya?',
     'Ceritakan sejarah Tari Topeng Malangan',
     'Ada pertunjukan apa minggu ini?',
-    'Berapa tarif sewa Pendopo Agung?',
+    'Berapa tarif sewa Pendopo?',
   ];
 
   void _openLink(BuildContext context, AssistantLink link) {

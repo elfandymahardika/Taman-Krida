@@ -7,8 +7,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../domain/entities/facility.dart';
 
-/// Peta OpenStreetMap area Taman Krida Budaya Jatim dengan batas lahan
-/// dan pin bernomor tiap fasilitas. Pin diketuk → detail fasilitas.
+/// Peta area Taman Krida Budaya Jatim (citra satelit atau OpenStreetMap)
+/// dengan batas lahan dan pin bernomor tiap fasilitas. Pin diketuk → detail
+/// fasilitas.
 class InteractiveMap extends StatefulWidget {
   const InteractiveMap({
     super.key,
@@ -28,6 +29,9 @@ class InteractiveMap extends StatefulWidget {
 
 class _InteractiveMapState extends State<InteractiveMap> {
   final _controller = MapController();
+
+  /// Satelit sebagai bawaan: bangunan asli TKBJ langsung terlihat.
+  bool _satellite = true;
 
   static LatLng _latLng((double, double) p) => LatLng(p.$1, p.$2);
 
@@ -65,7 +69,10 @@ class _InteractiveMapState extends State<InteractiveMap> {
         ),
         children: [
           TileLayer(
-            urlTemplate: TkbjLocation.tileUrl,
+            key: ValueKey(_satellite),
+            urlTemplate: _satellite
+                ? TkbjLocation.satelliteTileUrl
+                : TkbjLocation.tileUrl,
             userAgentPackageName: TkbjLocation.userAgentPackage,
             maxNativeZoom: 19,
           ),
@@ -73,8 +80,10 @@ class _InteractiveMapState extends State<InteractiveMap> {
             polygons: [
               Polygon(
                 points: _boundary,
-                color: AppColors.maroon.withValues(alpha: 0.10),
-                borderColor: AppColors.maroon,
+                color: AppColors.maroon.withValues(
+                  alpha: _satellite ? 0.0 : 0.10,
+                ),
+                borderColor: _satellite ? AppColors.white : AppColors.maroon,
                 borderStrokeWidth: 2,
               ),
             ],
@@ -99,31 +108,36 @@ class _InteractiveMapState extends State<InteractiveMap> {
             alignment: Alignment.topRight,
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Material(
-                color: AppColors.white,
-                shape: const CircleBorder(),
-                elevation: 2,
-                child: IconButton(
-                  tooltip: 'Kembali ke TKBJ',
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(
-                    Icons.my_location,
-                    size: 18,
-                    color: AppColors.maroon,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _MapButton(
+                    tooltip: 'Kembali ke TKBJ',
+                    icon: Icons.my_location,
+                    onPressed: _recenter,
                   ),
-                  onPressed: _recenter,
-                ),
+                  const SizedBox(height: 8),
+                  _MapButton(
+                    tooltip: _satellite
+                        ? 'Tampilkan peta jalan'
+                        : 'Tampilkan citra satelit',
+                    icon: _satellite ? Icons.map_outlined : Icons.satellite_alt,
+                    onPressed: () => setState(() => _satellite = !_satellite),
+                  ),
+                ],
               ),
             ),
           ),
-          // Atribusi wajib lisensi ODbL OpenStreetMap.
+          // Atribusi wajib sumber ubin (ODbL OpenStreetMap / Esri).
           Align(
             alignment: Alignment.bottomRight,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               color: AppColors.white.withValues(alpha: 0.85),
               child: Text(
-                '© OpenStreetMap contributors',
+                _satellite
+                    ? TkbjLocation.satelliteAttribution
+                    : TkbjLocation.tileAttribution,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.poppins(9, color: AppColors.ink),
@@ -131,6 +145,33 @@ class _InteractiveMapState extends State<InteractiveMap> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MapButton extends StatelessWidget {
+  const _MapButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.white,
+      shape: const CircleBorder(),
+      elevation: 2,
+      child: IconButton(
+        tooltip: tooltip,
+        visualDensity: VisualDensity.compact,
+        icon: Icon(icon, size: 18, color: AppColors.maroon),
+        onPressed: onPressed,
       ),
     );
   }

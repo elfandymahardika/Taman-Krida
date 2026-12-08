@@ -574,12 +574,12 @@ class DemoDataSource
         ],
       );
     }
-    if (has(['taman krida', 'tkbj'])) {
+    if (has(['taman krida', 'tkbj']) && !has(['sewa', 'tarif'])) {
       return reply(
         'Taman Krida Budaya Jawa Timur (TKBJ) adalah pusat kegiatan seni dan '
-        'budaya Jawa Timur di Kota Malang. Ada Pendopo Agung bergaya joglo '
-        'untuk pertunjukan tradisi, Panggung Terbuka untuk pentas luar ruang, '
-        'serta Gedung Kesenian & Galeri untuk pameran dan lokakarya.',
+        'budaya Jawa Timur di Kota Malang. Ada Pendopo Taman Krida Budaya bergaya joglo '
+        'untuk pertunjukan tradisi, Teater Terbuka untuk pentas luar ruang, '
+        'serta Ruang Pameran untuk pameran dan lokakarya.',
         links: const [
           AssistantLink(
             kind: AssistantLinkKind.profile,

@@ -51,9 +51,9 @@ export const CULTURE_ENTRIES: CultureEntry[] = [
       '7 November 2026: pagelaran wayang puncak Hari Wayang Nasional, gratis.',
     ],
     makna: [
-      'Pendopo Agung TKBJ: pertunjukan tradisi seperti wayang, karawitan, dan Topeng Panji.',
-      'Panggung Terbuka: pentas luar ruang seperti sendratari, reog, jaranan, dan bantengan.',
-      'Gedung Kesenian & Galeri: pameran batik, kriya, seni rupa, dan fotografi, serta mini museum.',
+      'Pendopo Taman Krida Budaya: pertunjukan tradisi seperti wayang, karawitan, dan Topeng Panji.',
+      'Teater Terbuka: pentas luar ruang seperti sendratari, reog, jaranan, dan bantengan.',
+      'Ruang Pameran: pameran batik, kriya, seni rupa, dan fotografi, serta mini museum.',
       'Jam kantor Senin–Jumat 08.00–16.00 WIB; Sabtu–Minggu hanya dibuka saat ada acara. Telepon (0341) 471509.',
     ],
   },
@@ -92,7 +92,7 @@ export const CULTURE_ENTRIES: CultureEntry[] = [
     linimasa: [
       'Asal: lakon utama bersumber dari cerita Panji era Kediri dan Majapahit.',
       'Pusat: Dusun Kedungmonggo, Pakisaji, dikenal sebagai pusat latihan dan pembuatan topeng.',
-      'Kini: tampil rutin di Pendopo Agung TKBJ dan festival budaya Malang.',
+      'Kini: tampil rutin di Pendopo Taman Krida Budaya dan festival budaya Malang.',
     ],
     makna: [
       'Warna topeng: merah melambangkan amarah; putih dan hijau melambangkan kesucian dan kebijaksanaan.',
@@ -193,7 +193,7 @@ export const CULTURE_ENTRIES: CultureEntry[] = [
     linimasa: [
       'Awal 1900-an: ketoprak lesung dimainkan petani dengan iringan bunyi lesung.',
       '1920-an: mulai diiringi gamelan dan tampil sebagai pertunjukan panggung.',
-      'Kini: tampil di radio, televisi, dan Panggung Terbuka TKBJ.',
+      'Kini: tampil di radio, televisi, dan Teater Terbuka TKBJ.',
     ],
     makna: [
       'Cerita babad: menghidupkan sejarah agar mudah dipahami masyarakat.',
@@ -229,10 +229,10 @@ export const CULTURE_ENTRIES: CultureEntry[] = [
     judul: 'Arsitektur Joglo',
     kategori: 'Arsitektur',
     kataKunci: ['joglo', 'pendopo', 'soko guru', 'arsitektur', 'bangunan'],
-    ringkasan: 'Bangunan tradisional Jawa dengan atap tinggi dan soko guru; konsep Pendopo Agung TKBJ.',
+    ringkasan: 'Bangunan tradisional Jawa dengan atap tinggi dan soko guru; konsep Pendopo Taman Krida Budaya.',
     sejarah:
       'Joglo adalah bangunan tradisional Jawa dengan atap tinggi di bagian tengah yang ditopang empat tiang utama ' +
-      '(soko guru). Pendopo Agung TKBJ memakai konsep ruang terbuka ini sehingga penonton dapat menyaksikan ' +
+      '(soko guru). Pendopo Taman Krida Budaya memakai konsep ruang terbuka ini sehingga penonton dapat menyaksikan ' +
       'pertunjukan dari berbagai sisi.',
     linimasa: [
       'Pendopo: bagian depan yang terbuka untuk menerima tamu dan pertunjukan.',

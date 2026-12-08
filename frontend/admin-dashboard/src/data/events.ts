@@ -9,7 +9,7 @@ import type { PhotoKey } from './sample'
  * memeriksa aturan yang sama sebelum menyimpan.
  */
 
-export const VENUES = ['Pendopo Agung TKBJ', 'Panggung Terbuka', 'Gedung Kesenian & Galeri']
+export const VENUES = ['Pendopo Taman Krida Budaya', 'Teater Terbuka', 'Ruang Pameran']
 export const EVENT_STATUSES = ['Terpublikasi', 'Draf']
 /** Kategori filter Kalender di aplikasi mobile. Kosong = otomatis ditebak dari nama acara. */
 export const EVENT_CATEGORIES = ['Wayang', 'Tari', 'Ketoprak', 'Musik', 'Pameran', 'Lainnya']

@@ -46,7 +46,13 @@ export class BackendError extends Error {
  */
 export function forwardedFor(headers: Pick<Headers, 'get'>): Record<string, string> {
   const ip = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
-  return ip ? { 'X-Forwarded-For': ip } : {}
+  if (!ip) return {}
+  // Backend di hosting (Vercel) menimpa X-Forwarded-For dengan IP server ini; IP asli dikirim lewat header khusus
+  // yang hanya dipercaya backend bila rahasia bersamanya (BACKEND_PROXY_SECRET = PROXY_SECRET backend) cocok.
+  const secret = process.env.BACKEND_PROXY_SECRET
+  return secret
+    ? { 'X-Forwarded-For': ip, 'X-TKBJ-Client-IP': ip, 'X-TKBJ-Proxy-Key': secret }
+    : { 'X-Forwarded-For': ip }
 }
 
 type FetchOptions = { token?: string; method?: string; body?: unknown; headers?: Record<string, string> }

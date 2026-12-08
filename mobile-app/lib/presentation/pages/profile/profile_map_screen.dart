@@ -49,7 +49,9 @@ class ProfileMapScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                '*Peta © OpenStreetMap. Geser/cubit untuk menjelajah, ketuk pin untuk detail fasilitas.',
+                '*Citra satelit © Esri · Peta © OpenStreetMap. Geser/cubit untuk '
+                'menjelajah, ketuk pin untuk detail fasilitas, tombol peta '
+                'untuk ganti satelit/peta jalan.',
                 style: AppText.poppins(
                   11,
                   color: AppColors.muted,

@@ -1,6 +1,23 @@
 import { useOverlay } from '@/components/overlay'
-import { mutate } from '@/lib/api'
+import { mutate, upload } from '@/lib/api'
 import { rupiah } from '@/data/format'
+import { pickedImage, validateEventImage } from '@/data/events'
+
+const KEEP_PHOTO = 'Pertahankan foto saat ini'
+const REMOVE_PHOTO = 'Hapus foto'
+
+/**
+ * Simpan area lalu fotonya: data dikirim sebagai JSON, foto asli diunggah terpisah ke
+ * POST /facilities/:id/image (berkas mentah). Bila unggahan gagal, data area tetap tersimpan.
+ */
+async function saveArea(a: any, data: Record<string, any>) {
+  const { gambar, gambarAksi, ...fields } = data
+  const saved = a ? await mutate(`/facilities/${a.id}`, { method: 'PUT', body: fields }) : await mutate('/facilities', { method: 'POST', body: fields })
+  const file = pickedImage(gambar)
+  if (file) await upload(`/facilities/${saved.id}/image?name=${encodeURIComponent(file.name)}`, file).promise
+  else if (gambarAksi === REMOVE_PHOTO) await mutate(`/facilities/${saved.id}/image`, { method: 'DELETE' })
+  return saved
+}
 
 /** Kalimat ringkas kapasitas + fungsi area. */
 export const describe = (a) =>
@@ -17,6 +34,10 @@ export function useFormArea() {
       title: a ? 'Edit area' : 'Tambah area',
       subtitle: a ? (a.bookable ? `${a.name} · dipakai acara & sewa, nama dikunci` : a.name) : 'Area baru tampil di daftar fasilitas aplikasi publik.',
       success: a ? 'Data area berhasil diperbarui' : 'Data area berhasil ditambahkan',
+      validate: (d) => {
+        const image = validateEventImage(d.gambar)
+        return image ? { gambar: image } : {}
+      },
       fields: [
         {
           name: 'name',
@@ -44,7 +65,17 @@ export function useFormArea() {
               },
             ]
           : []),
+        {
+          name: 'gambar',
+          label: a?.imageUrl ? 'Ganti foto area' : 'Foto asli area',
+          type: 'file',
+          accept: 'image/jpeg,image/png,image/webp',
+          hint: 'Foto tempat yang sebenarnya · JPG, PNG, atau WEBP, maks. 5 MB. Tampil di Profil & Denah aplikasi pengunjung.',
+        },
+        ...(a?.imageUrl
+          ? [{ name: 'gambarAksi', label: 'Foto saat ini', as: 'select' as const, options: [KEEP_PHOTO, REMOVE_PHOTO], defaultValue: KEEP_PHOTO }]
+          : []),
       ],
-      onSubmit: (d) => (a ? mutate(`/facilities/${a.id}`, { method: 'PUT', body: d }) : mutate('/facilities', { method: 'POST', body: d })),
+      onSubmit: (d) => saveArea(a, d),
     })
 }

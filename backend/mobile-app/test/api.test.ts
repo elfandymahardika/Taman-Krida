@@ -817,7 +817,7 @@ describe('Tanya Krida (asisten AI)', () => {
   test('alat cek_jadwal_sewa, info_layanan & materi_budaya membaca data yang sama dengan aplikasi', async () => {
     const { runTool } = await import('../src/lib/assistantTools');
     const day = (await runTool('cek_jadwal_sewa', { fasilitas_id: 'pendopo', tanggal: '2026-10-02' })).data as any;
-    assert.equal(day.venue, 'Pendopo Agung TKBJ');
+    assert.equal(day.venue, 'Pendopo Taman Krida Budaya');
     assert.equal(day.slot.Malam, 'terisi'); // Pagelaran Wayang Kulit 19.00–23.00
     const invalid = (await runTool('cek_jadwal_sewa', { fasilitas_id: 'loket' })).data as any;
     assert.match(invalid.error, /tidak bisa disewa/);

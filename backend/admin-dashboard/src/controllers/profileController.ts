@@ -1,16 +1,19 @@
 import { Request, Response } from 'express';
 import { logActivity } from '../lib/activity';
-import { assertValid, FieldErrors, notFound } from '../lib/http';
+import { assertValid, badRequest, FieldErrors, HttpError, notFound, queryText } from '../lib/http';
+import { matchesSignature, MAX_FILE_SIZE } from '../middleware/upload.middleware';
 import {
   createFacility,
   Facility,
   facilityNameTaken,
   findFacilityById,
   listFacilities,
+  setFacilityImage,
   toFacility,
   updateFacility,
 } from '../models/facilityModel';
 import { readKv, writeKv } from '../models/kvModel';
+import { storageService } from '../services/storage.service';
 import { slug } from './communityController';
 
 const str = (v: unknown) => String(v ?? '').trim();
@@ -73,5 +76,51 @@ export const editFacility = async (req: Request<{ id: string }>, res: Response) 
   const f = await validateFacility(req.body ?? {}, current);
   await updateFacility(current.id, f);
   await logActivity('content', 'Data area diperbarui', `${res.locals.user.name} · ${f.name}`);
+  res.json(toFacility((await findFacilityById(current.id))!));
+};
+
+/** Format foto area yang diterima (isi berkas juga dicek, bukan hanya Content-Type). */
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_ERROR = 'Foto harus berformat JPG, PNG, atau WEBP.';
+
+/** Berkas lama gagal dihapus tidak boleh menggagalkan permintaan (data area sudah benar). */
+const removeStoredImage = (key: string) => storageService.deleteFile(key).catch(() => undefined);
+
+/**
+ * Unggah/ganti foto asli area: POST /api/facilities/:id/image, isi permintaan = berkas mentah
+ * (image/jpeg|png|webp, maks. 5 MB) dibaca express.raw() di routes/api.ts. Disimpan di Vercel Blob
+ * folder "fasilitas" atau uploads/; foto lama dihapus. Tampil di dashboard dan aplikasi pengunjung.
+ */
+export const uploadFacilityImage = async (req: Request<{ id: string }>, res: Response) => {
+  const current = await findFacilityById(req.params.id);
+  if (!current) throw notFound('Area');
+  const mime = String(req.get('content-type') ?? '').split(';')[0].toLowerCase();
+  if (!IMAGE_TYPES.includes(mime) || !Buffer.isBuffer(req.body)) throw new HttpError(415, IMAGE_ERROR);
+  if (!req.body.length) throw badRequest('Pilih berkas foto.', { gambar: 'Pilih berkas foto.' });
+  if (req.body.length > MAX_FILE_SIZE) throw badRequest('Ukuran foto maksimal 5 MB.', { gambar: 'Maksimal 5 MB.' });
+  if (!matchesSignature(mime, req.body)) throw badRequest(IMAGE_ERROR, { gambar: 'Isi berkas bukan gambar yang valid.' });
+
+  const stored = await storageService.uploadFile(req.body, queryText(req.query.name) || `fasilitas-${current.id}`, mime, 'fasilitas');
+  try {
+    await setFacilityImage(current.id, stored.fileKey);
+  } catch (error) {
+    // Rollback anti-file yatim: berkas baru dihapus bila data gagal disimpan.
+    await removeStoredImage(stored.fileKey);
+    throw error;
+  }
+  if (current.image) await removeStoredImage(current.image);
+  await logActivity('content', 'Foto area diperbarui', `${res.locals.user.name} · ${current.name}`);
+  res.json(toFacility((await findFacilityById(current.id))!));
+};
+
+/** Hapus foto unggahan area: aplikasi kembali memakai foto bawaannya. */
+export const removeFacilityImage = async (req: Request<{ id: string }>, res: Response) => {
+  const current = await findFacilityById(req.params.id);
+  if (!current) throw notFound('Area');
+  if (current.image) {
+    await setFacilityImage(current.id, null);
+    await removeStoredImage(current.image);
+    await logActivity('content', 'Foto area dihapus', `${res.locals.user.name} · ${current.name}`);
+  }
   res.json(toFacility((await findFacilityById(current.id))!));
 };

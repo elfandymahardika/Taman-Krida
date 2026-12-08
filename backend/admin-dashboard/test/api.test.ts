@@ -213,7 +213,7 @@ describe('acara', () => {
     assert.equal(bad.status, 400)
     assert.deepEqual(Object.keys(bad.body.fields).sort(), ['end', 'name', 'organizer', 'venue'])
 
-    const body = { name: 'Uji Coba Gamelan', organizer: 'Tim Uji', date: '2026-10-15', start: '19:00', end: '21:00', venue: 'Panggung Terbuka', quota: '120' }
+    const body = { name: 'Uji Coba Gamelan', organizer: 'Tim Uji', date: '2026-10-15', start: '19:00', end: '21:00', venue: 'Teater Terbuka', quota: '120' }
     const created = await call('/events', { token, method: 'POST', body })
     assert.equal(created.status, 201)
     assert.equal(created.body.quota, 120)
@@ -244,7 +244,7 @@ describe('acara', () => {
     const token = await login('admin', 'admin123')
     const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex')
     const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46])
-    const body = { name: 'Uji Gambar Acara', organizer: 'Tim Uji', date: '2026-10-20', start: '19:00', end: '21:00', venue: 'Pendopo Agung TKBJ' }
+    const body = { name: 'Uji Gambar Acara', organizer: 'Tim Uji', date: '2026-10-20', start: '19:00', end: '21:00', venue: 'Pendopo Taman Krida Budaya' }
     const id = (await call('/events', { token, method: 'POST', body })).body.id
     const files = () => fs.readdirSync(uploadsDir)
 
@@ -331,7 +331,7 @@ describe('sewa gedung', () => {
     const clash = await call('/rentals', {
       token,
       method: 'POST',
-      body: { applicant: 'Sanggar Uji', venue: 'Pendopo Agung TKBJ', date: '2026-10-02', start: '20:00', end: '22:00' },
+      body: { applicant: 'Sanggar Uji', venue: 'Pendopo Taman Krida Budaya', date: '2026-10-02', start: '20:00', end: '22:00' },
     })
     assert.equal(clash.status, 409)
     assert.match(clash.body.fields.date, /Wayang Kulit/)
@@ -339,7 +339,7 @@ describe('sewa gedung', () => {
     const created = await call('/rentals', {
       token,
       method: 'POST',
-      body: { applicant: 'Sanggar Uji', venue: 'Pendopo Agung TKBJ', date: '2026-10-20', start: '09:00', end: '12:00' },
+      body: { applicant: 'Sanggar Uji', venue: 'Pendopo Taman Krida Budaya', date: '2026-10-20', start: '09:00', end: '12:00' },
     })
     assert.equal(created.status, 201)
     assert.match(created.body.id, /^SG-1026-\d{4}$/)
@@ -365,11 +365,37 @@ describe('profil & fasilitas', () => {
     const token = await login('admin', 'admin123')
     const rename = await call('/facilities/pendopo', { token, method: 'PUT', body: { name: 'Pendopo Baru', capacity: 300, purpose: 'Pertunjukan' } })
     assert.match(rename.body.fields.name, /tidak dapat diubah/)
-    const capacity = await call('/facilities/pendopo', { token, method: 'PUT', body: { name: 'Pendopo Agung TKBJ', capacity: 350, purpose: 'Pertunjukan tradisi' } })
+    const capacity = await call('/facilities/pendopo', { token, method: 'PUT', body: { name: 'Pendopo Taman Krida Budaya', capacity: 350, purpose: 'Pertunjukan tradisi' } })
     assert.equal(capacity.body.capacity, 350)
     const created = await call('/facilities', { token, method: 'POST', body: { name: 'Ruang Latihan Tari', capacity: '40', purpose: 'Latihan sanggar' } })
     assert.equal(created.status, 201)
     assert.equal(created.body.bookable, false)
+  })
+
+  test('nama area mengikuti tempat asli TKBJ; foto asli area bisa diunggah, diganti, dan dihapus', async () => {
+    const token = await login('admin', 'admin123')
+    const names = (await call('/facilities', { token })).body.map((f) => f.name)
+    assert.deepEqual(names.slice(0, 4), ['Pendopo Taman Krida Budaya', 'Teater Terbuka', 'Ruang Pameran', 'Area Parkir'])
+
+    const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex')
+    const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46])
+    const before = new Set(fs.readdirSync(uploadsDir))
+    const added = () => fs.readdirSync(uploadsDir).filter((f) => !before.has(f))
+
+    assert.equal((await call('/facilities/galeri/image', { token, method: 'POST', raw: Buffer.from('bukan gambar'), type: 'image/png' })).status, 400)
+    assert.equal((await call('/facilities/galeri/image', { token: await login('keuangan', 'keuangan123'), method: 'POST', raw: PNG, type: 'image/png' })).status, 403)
+    assert.equal((await call('/facilities/tidak-ada/image', { token, method: 'POST', raw: PNG, type: 'image/png' })).status, 404)
+
+    const up = await call('/facilities/galeri/image?name=ruang-pameran.png', { token, method: 'POST', raw: PNG, type: 'image/png' })
+    assert.equal(up.status, 200)
+    assert.match(up.body.imageUrl, /^\/uploads\/.+ruang-pameran\.png$/)
+    const replaced = await call('/facilities/galeri/image?name=ruang-pameran-2.jpg', { token, method: 'POST', raw: JPG, type: 'image/jpeg' })
+    assert.deepEqual(added(), [replaced.body.imageUrl.split('/').pop()], 'foto lama dihapus saat diganti')
+    assert.equal((await call('/facilities', { token })).body.find((f) => f.id === 'galeri').imageUrl, replaced.body.imageUrl)
+
+    const removed = await call('/facilities/galeri/image', { token, method: 'DELETE' })
+    assert.equal(removed.body.imageUrl, undefined)
+    assert.deepEqual(added(), [])
   })
 
   test('tarif sewa diatur di fasilitas dan dipakai saat sewa disetujui', async () => {
@@ -384,7 +410,7 @@ describe('profil & fasilitas', () => {
     const rental = await call('/rentals', {
       token,
       method: 'POST',
-      body: { applicant: 'Uji Tarif', venue: 'Panggung Terbuka', date: '2026-12-28', start: '08:00', end: '12:00', activity: 'Uji tarif sewa' },
+      body: { applicant: 'Uji Tarif', venue: 'Teater Terbuka', date: '2026-12-28', start: '08:00', end: '12:00', activity: 'Uji tarif sewa' },
     })
     assert.equal(rental.status, 201)
     assert.equal(rental.body.amount, 2250000, 'perkiraan tagihan mengikuti tarif baru')
@@ -569,7 +595,7 @@ describe('edukasi budaya', () => {
 describe('kategori acara & data komunitas untuk aplikasi', () => {
   test('kategori acara dipilih admin (kosong = otomatis)', async () => {
     const token = await login('admin', 'admin123')
-    const body = { name: 'Uji Kategori Acara', organizer: 'Tim Uji', date: '2026-12-20', start: '19:00', end: '21:00', venue: 'Pendopo Agung TKBJ' }
+    const body = { name: 'Uji Kategori Acara', organizer: 'Tim Uji', date: '2026-12-20', start: '19:00', end: '21:00', venue: 'Pendopo Taman Krida Budaya' }
     const bad = await call('/events', { token, method: 'POST', body: { ...body, category: 'Sulap' } })
     assert.ok(bad.body.fields.category)
     const created = await call('/events', { token, method: 'POST', body: { ...body, category: 'Musik' } })
@@ -957,7 +983,7 @@ describe('CHECK POINT 11: middleware auth, peran, dan pembatas', () => {
 
   test('Prisma: skema & migration sudah diterapkan di database test', async () => {
     const migrations = await prisma.$queryRaw<{ migration_name: string }[]>`SELECT migration_name FROM _prisma_migrations ORDER BY migration_name`
-    assert.deepEqual(migrations.map((m) => m.migration_name), ['0_init', '1_blob_file_urls', '2_event_image', '3_culture_topics', '4_culture_video', '5_admin_managed_fields', '6_visitor_status', '7_ai_audit_logs'])
+    assert.deepEqual(migrations.map((m) => m.migration_name), ['0_init', '1_blob_file_urls', '2_event_image', '3_culture_topics', '4_culture_video', '5_admin_managed_fields', '6_visitor_status', '7_ai_audit_logs', '8_facility_names_photos'])
     assert.equal(await prisma.user.count(), (await call('/users', { token: await login('admin', 'admin123') })).body.length)
   })
 })

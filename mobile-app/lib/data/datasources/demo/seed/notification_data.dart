@@ -8,7 +8,7 @@ abstract final class NotificationData {
       symbol: '✅',
       title: 'Pengajuan sewa disetujui',
       body:
-          'SG-1026-0019 · Pendopo Agung TKBJ disetujui admin. Selesaikan '
+          'SG-1026-0019 · Pendopo Taman Krida Budaya disetujui admin. Selesaikan '
           'pembayaran dalam 2×24 jam.',
       createdAt: now,
       target: NotificationTarget.rental,

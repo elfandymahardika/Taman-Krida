@@ -24,6 +24,8 @@ export const config = {
   isProduction,
   port: Number(process.env.PORT || 5000),
   trustProxy: trustProxy(process.env.TRUST_PROXY),
+  /** Rahasia bersama dengan dashboard di hosting agar IP pengguna asli bisa diteruskan. Lihat middleware/proxyClientIp.ts. */
+  proxySecret: process.env.PROXY_SECRET || '',
   /** Batas waktu graceful shutdown (ms) sebelum proses dipaksa keluar. Lihat server.ts. */
   shutdownTimeoutMs: Number(process.env.SHUTDOWN_TIMEOUT_MS || 10_000),
   /**

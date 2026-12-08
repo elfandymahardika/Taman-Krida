@@ -282,12 +282,12 @@ void main() {
     await _open(tester, state, AppRoutes.assistant);
     expect(find.text('Ada yang bisa Tanya Krida bantu?'), findsOneWidget);
 
-    await _tapText(tester, 'Berapa tarif sewa Pendopo Agung?');
+    await _tapText(tester, 'Berapa tarif sewa Pendopo?');
     expect(state.assistant.messages, hasLength(2));
     expect(find.textContaining('Rp 2.500.000'), findsOneWidget);
     expect(find.text('Berkas apa saja yang wajib?'), findsOneWidget);
 
-    await _tapText(tester, 'Sewa Pendopo Agung TKBJ');
+    await _tapText(tester, 'Sewa Pendopo Taman Krida Budaya');
     expect(find.text('Sewa Fasilitas TKBJ'), findsWidgets);
 
     // Kembali: percakapan tetap tersimpan, lalu bisa dimulai baru.

@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../domain/entities/facility.dart';
 import '../../../widgets/common/app_card.dart';
+import '../../../widgets/common/artwork_image.dart';
 
 /// Kartu fasilitas: foto 95×86, nomor pin, nama, deskripsi, kapasitas.
 class FacilityCard extends StatelessWidget {
@@ -19,11 +20,10 @@ class FacilityCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Image.asset(
+          ArtworkImage(
             facility.imageAsset,
             width: 95,
             height: 86,
-            fit: BoxFit.cover,
             cacheWidth: 300,
           ),
           const SizedBox(width: 12),

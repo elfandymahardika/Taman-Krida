@@ -25,7 +25,7 @@ abstract final class Visuals {
   static const facilityLayouts = {
     'pendopo': FacilityLayout(
       number: 1,
-      shortName: 'Pendopo Agung',
+      shortName: 'Pendopo',
       description:
           'Bangunan utama berarsitektur joglo limasan terbuka untuk '
           'pertunjukan tari kolosal & wayang.',
@@ -34,7 +34,7 @@ abstract final class Visuals {
     ),
     'panggung': FacilityLayout(
       number: 2,
-      shortName: 'Panggung Terbuka',
+      shortName: 'Teater Terbuka',
       description:
           'Amfiteater ruang terbuka bernuansa alam untuk pertunjukan '
           'sendratari kolosal & festival.',
@@ -43,7 +43,7 @@ abstract final class Visuals {
     ),
     'galeri': FacilityLayout(
       number: 3,
-      shortName: 'Gedung Kesenian',
+      shortName: 'Ruang Pameran',
       description:
           'Ruang pameran seni rupa indoor modern, lokakarya kriya, dan '
           'pameran tertutup.',
@@ -57,7 +57,7 @@ abstract final class Visuals {
           'Fasilitas parkir luas terkendali, area loket terintegrasi, '
           'toilet, serta mushola.',
       imageAsset: AppImages.fasilitasParkir,
-      mapPosition: MapPoint(-7.94228, 112.62246),
+      mapPosition: MapPoint(-7.94225, 112.62220),
     ),
   };
 
@@ -85,20 +85,25 @@ abstract final class Visuals {
   static String venueImage(String venue) {
     final name = venue.toLowerCase();
     if (name.contains('pendopo')) return AppImages.fasilitasPendopo;
-    if (name.contains('panggung')) return AppImages.fasilitasPanggung;
-    if (name.contains('galeri') || name.contains('gedung')) {
+    if (name.contains('teater') || name.contains('panggung')) {
+      return AppImages.fasilitasPanggung;
+    }
+    if (RegExp('pameran|galeri|gedung').hasMatch(name)) {
       return AppImages.fasilitasGedung;
     }
     return AppImages.fasilitasParkir;
   }
 
-  /// "Panggung Terbuka" → "Terbuka", "Pendopo Agung TKBJ" → "Pendopo".
+  /// "Pendopo Taman Krida Budaya" → "Pendopo"; nama lama (Panggung Terbuka,
+  /// Gedung Kesenian & Galeri) ikut dipetakan ke nama baru.
   static String venueShort(String venue) {
     final name = venue.toLowerCase();
     if (name.contains('pendopo')) return 'Pendopo';
-    if (name.contains('panggung')) return 'Terbuka';
-    if (name.contains('galeri') || name.contains('gedung')) {
-      return 'Gedung Kesenian';
+    if (name.contains('teater') || name.contains('panggung')) {
+      return 'Teater Terbuka';
+    }
+    if (RegExp('pameran|galeri|gedung').hasMatch(name)) {
+      return 'Ruang Pameran';
     }
     return venue;
   }

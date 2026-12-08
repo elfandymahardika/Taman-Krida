@@ -21,6 +21,15 @@ abstract final class TkbjLocation {
 
   /// Ubin peta OpenStreetMap standar.
   static const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const tileAttribution = '© OpenStreetMap contributors';
+
+  /// Citra satelit Esri World Imagery (tersedia sampai zoom 19 di Malang),
+  /// supaya atap joglo, halaman parkir & taman TKBJ terlihat seperti aslinya.
+  static const satelliteTileUrl =
+      'https://server.arcgisonline.com/ArcGIS/rest/services/'
+      'World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  static const satelliteAttribution =
+      'Citra © Esri, Maxar, Earthstar Geographics';
 
   /// Kebijakan ubin OSM mewajibkan identitas aplikasi.
   static const userAgentPackage = 'id.tkbj.tkbj_mobile';

@@ -25,6 +25,8 @@ class FacilityModel extends Facility {
     final layout = Visuals.facilityLayouts[id];
     final capacity = j['capacity'] as int?;
     final purpose = j['purpose'] as String;
+    final photo = j['photo'] as String?;
+    final uploaded = photo != null && photo.startsWith('http') ? photo : null;
     return FacilityModel(
       id: id,
       number: layout?.number ?? index,
@@ -34,10 +36,8 @@ class FacilityModel extends Facility {
       capacityLabel: capacity == null
           ? purpose
           : 'Kapasitas hingga $capacity orang',
-      imageAsset:
-          layout?.imageAsset ??
-          Visuals.photo(j['photo'] as String?) ??
-          AppImages.fasilitasParkir,
+      // Foto asli unggahan admin (URL) diutamakan; tanpa unggahan → foto bawaan.
+      imageAsset: uploaded ?? layout?.imageAsset ?? AppImages.fasilitasParkir,
       mapPosition: layout?.mapPosition,
       rentalRate: j['rentalRate'] as int?,
       seatCount: capacity,

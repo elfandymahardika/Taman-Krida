@@ -7,6 +7,8 @@
 
 generator client {
   provider = "prisma-client-js"
+  // native = laptop (Windows); rhel-openssl-3.0.x = runtime Node.js di Vercel.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -94,6 +96,8 @@ model Facility {
   purpose     String  @db.VarChar(100)
   note        String? @db.VarChar(200)
   photo       String? @db.VarChar(30)
+  /// Foto asli area unggahan admin (nama berkas di uploads/ atau URL Vercel Blob). Menggantikan `photo`.
+  image       String? @db.VarChar(500)
   bookable    Boolean @default(false)
   sort        Int
   /// Tarif sewa per pemakaian (Rp) untuk area yang bisa disewa; diatur admin di Profil & denah.

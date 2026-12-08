@@ -1,8 +1,8 @@
 'use client'
 
-import { Lock, ParkingSquare } from 'lucide-react'
+import { ImagePlus, Lock } from 'lucide-react'
 import { Card, Photo } from '@/components/ui'
-import { PHOTOS } from '@/data/sample'
+import { assetUrl } from '@/lib/api'
 import { describe, useFormArea } from './formarea'
 
 type Props = {
@@ -32,12 +32,18 @@ export default function DaftarArea({ areas, activeArea, onActivate }: Props) {
           onMouseEnter={() => onActivate(a.id)}
           style={{ background: activeArea === a.id ? 'var(--c-bg)' : undefined, borderRadius: 8, padding: 5 }}
         >
-          {a.photo ? (
-            <Photo {...PHOTOS[a.photo]} width={60} height={46} radius={6} />
+          {a.imageUrl ? (
+            <Photo url={assetUrl(a.imageUrl)} width={60} height={46} radius={6} alt={a.name} />
           ) : (
-            <div className="task__icon" style={{ width: 60, height: 46, borderRadius: 6 }}>
-              <ParkingSquare strokeWidth={1.75} />
-            </div>
+            <button
+              className="task__icon"
+              style={{ width: 60, height: 46, borderRadius: 6, border: 0, cursor: 'pointer' }}
+              title="Belum ada foto asli · klik untuk mengunggah"
+              aria-label={`Unggah foto ${a.name}`}
+              onClick={() => editArea(a)}
+            >
+              <ImagePlus strokeWidth={1.75} />
+            </button>
           )}
           <div className="area-item__info">
             <strong>

@@ -16,6 +16,8 @@ export interface Facility {
   purpose: string;
   note: string | null;
   photo: string | null;
+  /** Foto asli area unggahan admin (nama berkas atau URL blob). */
+  image: string | null;
   bookable: number;
   sort: number;
   /** Tarif sewa per pemakaian, diatur admin di Profil & denah. */
@@ -33,7 +35,8 @@ export const toFacility = (f: Facility) => ({
   capacity: f.capacity ?? undefined,
   purpose: f.purpose,
   note: f.note ?? undefined,
-  photo: f.photo ?? undefined,
+  /** URL foto asli unggahan admin; kosong = aplikasi memakai foto bawaannya. */
+  photo: f.image ? adminFileUrl(f.image) : undefined,
   rentable: rentalRateOf(f) !== null,
   /** Tarif sewa per pemakaian (ditagihkan setelah admin menyetujui). */
   rentalRate: rentalRateOf(f) ?? undefined,

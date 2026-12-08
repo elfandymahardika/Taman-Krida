@@ -4,10 +4,13 @@ import { Card } from '@/components/ui'
 import { useOverlay } from '@/components/overlay'
 import { useFormArea } from './formarea'
 
-/** Posisi area pada skema denah (area baru hanya tampil di daftar). */
+/**
+ * Posisi area pada skema denah (area baru hanya tampil di daftar). Urutan mengikuti kompleks aslinya:
+ * pintu masuk & parkir di sisi Jl. Soekarno-Hatta, Ruang Pameran, Pendopo di tengah, Teater Terbuka di belakang.
+ */
 const FLOORPLAN = [
-  { id: 'galeri', style: { gridColumn: 1, gridRow: 1 } },
-  { id: 'loket', style: { gridColumn: 3, gridRow: 1 } },
+  { id: 'loket', style: { gridColumn: 1, gridRow: 1 } },
+  { id: 'galeri', style: { gridColumn: 3, gridRow: 1 } },
   { id: 'pendopo', style: { gridColumn: 1, gridRow: 3 } },
   { id: 'panggung', style: { gridColumn: 3, gridRow: 3 } },
 ]
@@ -27,7 +30,7 @@ export default function Denah({ areas, activeArea, onActivate }: Props) {
   return (
     <Card
       title="Pratinjau denah"
-      subtitle="Skema area contoh · Bukan peta geografis"
+      subtitle="Skema area · Atas = sisi Jl. Soekarno-Hatta (pintu masuk)"
       action={
         active && (
           <button
@@ -39,6 +42,7 @@ export default function Denah({ areas, activeArea, onActivate }: Props) {
                   ['Kapasitas', active.capacity !== undefined ? `${active.capacity} orang` : '—'],
                   ['Fungsi', active.purpose],
                   ['Dipakai acara & sewa', active.bookable ? 'Ya' : 'Tidak'],
+                  ['Foto asli', active.imageUrl ? 'Sudah diunggah' : 'Belum ada · unggah lewat Edit area'],
                   ...(active.note ? [['Catatan', active.note]] : []),
                 ],
                 cancelLabel: 'Tutup',

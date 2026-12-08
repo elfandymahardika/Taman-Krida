@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimiter';
 import { auditTrail } from './middleware/auditTrail';
 import { requestLogger } from './middleware/requestLogger';
+import { proxyClientIp } from './middleware/proxyClientIp';
 import { healthCheck } from './lib/health';
 import apiRoutes from './routes/api';
 import authRoutes from './routes/authRoutes';
@@ -22,6 +23,8 @@ app.disable('x-powered-by');
 // Backend berada di belakang proxy (Next.js /api/be, Ngrok): percayai X-Forwarded-For sesuai TRUST_PROXY
 // agar req.ip (kunci rate limiter & log) = IP pengguna, bukan IP proxy. Lihat config/env.ts.
 app.set('trust proxy', config.trustProxy);
+// Di hosting (Vercel) IP pengguna dikirim dashboard lewat header khusus yang dilindungi PROXY_SECRET.
+app.use(proxyClientIp);
 
 // 1. Logger permintaan paling awal: semua permintaan (termasuk yang ditolak 401/404/429) tercatat dengan request ID.
 app.use(requestLogger);

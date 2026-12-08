@@ -8,3 +8,11 @@ uploads/
 # Authtoken & kredensial
 ngrok.yml
 dist
+
+# Database hosting & Vercel
+.env.cloud
+*.pem
+.vercel
+
+.vercel
+.env*

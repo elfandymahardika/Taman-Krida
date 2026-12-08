@@ -8,6 +8,7 @@ import '../../../routes/app_routes.dart';
 import '../../../widgets/common/app_button.dart';
 import '../../../widgets/common/app_feedback.dart';
 import '../../../widgets/common/pill_badge.dart';
+import '../../../widgets/common/artwork_image.dart';
 
 /// Overlay detail fasilitas saat pin atau kartu ditekan.
 Future<void> showFacilitySheet(BuildContext context, Facility facility) {
@@ -16,14 +17,11 @@ Future<void> showFacilitySheet(BuildContext context, Facility facility) {
     builder: (sheetContext) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.asset(
-            facility.imageAsset,
-            height: 170,
-            fit: BoxFit.cover,
-            cacheWidth: 900,
-          ),
+        ArtworkImage(
+          facility.imageAsset,
+          height: 170,
+          radius: 12,
+          cacheWidth: 900,
         ),
         const SizedBox(height: 16),
         Align(

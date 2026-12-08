@@ -88,7 +88,7 @@ abstract final class CultureData {
         ),
         TimelinePoint(
           'Kini',
-          'Tampil rutin di Pendopo Agung TKBJ dan festival budaya Malang.',
+          'Tampil rutin di Pendopo Taman Krida Budaya dan festival budaya Malang.',
         ),
       ],
       philosophy: [
@@ -146,7 +146,7 @@ abstract final class CultureData {
         ),
         TimelinePoint(
           'Kini',
-          'Tampil di radio, televisi, dan Panggung Terbuka TKBJ.',
+          'Tampil di radio, televisi, dan Teater Terbuka TKBJ.',
         ),
       ],
       philosophy: [
@@ -286,12 +286,12 @@ abstract final class CultureData {
       id: 'arsitektur-joglo',
       title: 'Arsitektur Joglo',
       category: 'Arsitektur',
-      summary: 'Filosofi atap Pendopo Agung TKBJ.',
+      summary: 'Filosofi atap Pendopo Taman Krida Budaya.',
       headline: 'Bangunan tradisional Jawa dengan atap tinggi dan soko guru.',
       readMinutes: 4,
       history:
           'Joglo adalah bangunan tradisional Jawa dengan atap tinggi di bagian '
-          'tengah yang ditopang empat tiang utama (soko guru). Pendopo Agung '
+          'tengah yang ditopang empat tiang utama (soko guru). Pendopo Taman Krida Budaya '
           'TKBJ memakai konsep ruang terbuka ini sehingga penonton dapat '
           'menyaksikan pertunjukan dari berbagai sisi.',
       timelineTitle: 'Bagian Rumah Joglo',
