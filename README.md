@@ -8,7 +8,7 @@ Proyek UAS Pemrograman Mobile (VTS50032) — D3 Sistem Informasi, Fakultas Vokas
 |---|---|---|
 | 1 | _Elfandy Mahardika_ | _253140707111067_ |
 | 2 | _Marcellino Piaggio Tobing_ | _253140707111054_ |
-| 3 | _Fadhil Akbar Prasetyo Wicaksono_ | _(isi)_ |
+| 3 | _Fadhil Akbar Prasetyo Wicaksono_ | _253140707111088_ |
 
 
 ## Deskripsi & tujuan
